@@ -1,0 +1,174 @@
+{
+  "seed": 2026121102,
+  "python": "3.13.7",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "reference": "scipy.signal.windows.dpss + scipy.signal.csd, positive-lambda weighted",
+  "absolute_relative_tolerance": {
+    "frequencies": [
+      1e-12,
+      2e-14
+    ],
+    "real": [
+      2e-11,
+      2e-08
+    ],
+    "imag": [
+      2e-11,
+      2e-08
+    ],
+    "coherence": [
+      5e-09,
+      5e-08
+    ]
+  },
+  "cases": [
+    {
+      "name": "small-nyquist",
+      "n": 4,
+      "fs": 8.0,
+      "nw": 1.25,
+      "k": 2,
+      "nfft": 4,
+      "demean": false,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 5.828670879282072e-16,
+        "imag": 1.5265566588595902e-16,
+        "coherence": 1.3877787807814457e-16
+      },
+      "pass": true
+    },
+    {
+      "name": "unrelated-odd",
+      "n": 47,
+      "fs": 120.0,
+      "nw": 2.5,
+      "k": 5,
+      "nfft": 64,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 3.382710778154774e-17,
+        "imag": 2.5804011705155006e-17,
+        "coherence": 1.9984014443252818e-15
+      },
+      "pass": true
+    },
+    {
+      "name": "lagged-channel",
+      "n": 171,
+      "fs": 1000.0,
+      "nw": 4.0,
+      "k": 7,
+      "nfft": 512,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 7.589415207398531e-17,
+        "imag": 8.109832250191573e-17,
+        "coherence": 7.438494264988549e-15
+      },
+      "pass": true
+    },
+    {
+      "name": "identical-gain",
+      "n": 171,
+      "fs": 128.0,
+      "nw": 2.5,
+      "k": 4,
+      "nfft": 256,
+      "demean": false,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 2.040034807748725e-15,
+        "imag": 1.4977119624592817e-17,
+        "coherence": 1.1102230246251565e-15
+      },
+      "pass": true
+    },
+    {
+      "name": "constant-demeaned",
+      "n": 171,
+      "fs": 32.0,
+      "nw": 2.25,
+      "k": 4,
+      "nfft": 256,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 0.0,
+        "imag": 0.0,
+        "coherence": 0.0
+      },
+      "pass": true
+    },
+    {
+      "name": "constant-retained",
+      "n": 171,
+      "fs": 32.0,
+      "nw": 2.25,
+      "k": 4,
+      "nfft": 256,
+      "demean": false,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 5.46229728115577e-14,
+        "imag": 3.3764657736412573e-14,
+        "coherence": 2.1871393585115584e-13
+      },
+      "pass": true
+    },
+    {
+      "name": "shared-and-local-tones",
+      "n": 513,
+      "fs": 512.0,
+      "nw": 3.5,
+      "k": 6,
+      "nfft": 2048,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 7.344819197285801e-15,
+        "imag": 5.0584536559483695e-15,
+        "coherence": 1.1923795284474181e-12
+      },
+      "pass": true
+    },
+    {
+      "name": "mixed-channel-units",
+      "n": 513,
+      "fs": 512.0,
+      "nw": 3.5,
+      "k": 6,
+      "nfft": 1024,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 7.45931094670027e-15,
+        "imag": 5.172945405362839e-15,
+        "coherence": 1.1798617638447695e-12
+      },
+      "pass": true
+    },
+    {
+      "name": "maximum-record",
+      "n": 8192,
+      "fs": 16000.0,
+      "nw": 4.0,
+      "k": 8,
+      "nfft": 8192,
+      "demean": true,
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "real": 6.77292965635401e-15,
+        "imag": 3.043575726733097e-15,
+        "coherence": 3.586919650189202e-11
+      },
+      "pass": true
+    }
+  ],
+  "total_bins": 6315,
+  "coherence_none_bins": 129,
+  "pass": true
+}

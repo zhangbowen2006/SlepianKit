@@ -23,6 +23,16 @@ export async function loadEngine(bytes) {
         if (e.calculate() !== bins) throw new RangeError('Spectrum outside the numerical range');
         return {frequencies:read(0), density:read(1), dof:read(2), iterations:e.status(0), converged:e.status(1) === 1};
       },
+      cross(x, y) {
+        validate(x); validate(y);
+        if (k < 2) throw new RangeError('Coherence requires two or more tapers');
+        for (let i=0;i<n;i++) {
+          if(e.put(i,x[i]) !== 0 || e.put_second(i,y[i]) !== 0) throw new Error('Paired frame write failed');
+        }
+        if (e.calculate_cross() !== bins) throw new RangeError('Unsupported cross spectrum or numerical range');
+        const field = f => Array.from({length:bins},(_,i)=>e.cross_value(i,f));
+        return {frequencies:field(0),real:field(1),imag:field(2),coherence:field(3).map(v=>Number.isNaN(v)?null:v)};
+      },
       tapers() {
         return {vectors:Array.from({length:k},(_,a)=>Array.from({length:n},(_,i)=>e.window_value(a,i))),
                 ratios:Array.from({length:k},(_,a)=>e.ratio(a))};

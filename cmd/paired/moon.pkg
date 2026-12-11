@@ -1,0 +1,6 @@
+import {
+  "local/slepiankit" @mt,
+  "moonbitlang/core/math",
+}
+
+pkgtype(kind: "executable")
