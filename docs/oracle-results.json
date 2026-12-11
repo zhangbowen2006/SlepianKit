@@ -1,0 +1,282 @@
+{
+  "pass": true,
+  "exit_code": 0,
+  "seed": 20261211,
+  "python": "3.13.7",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "cases": [
+    {
+      "case": "minimum-length",
+      "source": "Two unequal samples, no centering",
+      "samples": 2,
+      "k": 1,
+      "nfft": 2,
+      "weighting": "equal",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.1102230246251565e-16,
+        "ratios": 2.220446049250313e-16,
+        "density": 2.7755575615628914e-17,
+        "dof": 0.0
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "constant-centered",
+      "source": "Exactly representable constant",
+      "samples": 17,
+      "k": 4,
+      "nfft": 32,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 5.551115123125783e-16,
+        "ratios": 5.551115123125783e-16,
+        "density": 0.0,
+        "dof": 8.881784197001252e-16
+      },
+      "iterations": 1,
+      "reference_iterations": 1,
+      "converged": true
+    },
+    {
+      "case": "nyquist",
+      "source": "Alternating signs at the Nyquist frequency with a DC offset",
+      "samples": 64,
+      "k": 5,
+      "nfft": 64,
+      "weighting": "equal",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.7763568394002505e-15,
+        "ratios": 6.661338147750939e-16,
+        "density": 2.1316282072803006e-14,
+        "dof": 1.7763568394002505e-15
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "pulse",
+      "source": "Unit impulse near the left edge",
+      "samples": 127,
+      "k": 7,
+      "nfft": 256,
+      "weighting": "eigen",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 3.300137940698278e-14,
+        "ratios": 2.886579864025407e-15,
+        "density": 2.947674656444965e-19,
+        "dof": 1.7763568394002505e-15
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "colored-equal",
+      "source": "Seeded moving-average noise with offset, identical input for all modes",
+      "samples": 97,
+      "k": 6,
+      "nfft": 256,
+      "weighting": "equal",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.6431300764452317e-14,
+        "ratios": 3.219646771412954e-15,
+        "density": 5.30825383648903e-16,
+        "dof": 1.7763568394002505e-15
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "colored-eigen",
+      "source": "Seeded moving-average noise with offset, identical input for all modes",
+      "samples": 97,
+      "k": 6,
+      "nfft": 256,
+      "weighting": "eigen",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.6431300764452317e-14,
+        "ratios": 3.219646771412954e-15,
+        "density": 3.191891195797325e-16,
+        "dof": 3.552713678800501e-15
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "colored-adaptive",
+      "source": "Seeded moving-average noise with offset, identical input for all modes",
+      "samples": 97,
+      "k": 6,
+      "nfft": 256,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.6431300764452317e-14,
+        "ratios": 3.219646771412954e-15,
+        "density": 5.065392549852277e-16,
+        "dof": 4.529709940470639e-14
+      },
+      "iterations": 30,
+      "reference_iterations": 30,
+      "converged": true
+    },
+    {
+      "case": "tones",
+      "source": "Two off-grid tones and a seeded broadband component",
+      "samples": 311,
+      "k": 6,
+      "nfft": 1024,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.484923295436147e-14,
+        "ratios": 1.3655743202889425e-14,
+        "density": 1.2212453270876722e-15,
+        "dof": 3.419486915845482e-12
+      },
+      "iterations": 61,
+      "reference_iterations": 61,
+      "converged": true
+    },
+    {
+      "case": "chirp",
+      "source": "Quadratic phase with DC retained",
+      "samples": 311,
+      "k": 5,
+      "nfft": 512,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 3.0128677330765186e-14,
+        "ratios": 1.354472090042691e-14,
+        "density": 1.4210854715202004e-12,
+        "dof": 1.0624345847531913e-10
+      },
+      "iterations": 56,
+      "reference_iterations": 56,
+      "converged": true
+    },
+    {
+      "case": "single-taper",
+      "source": "Gaussian noise with one adaptive taper",
+      "samples": 63,
+      "k": 1,
+      "nfft": 64,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 3.913536161803677e-15,
+        "ratios": 7.771561172376096e-16,
+        "density": 1.599198204416119e-18,
+        "dof": 0.0
+      },
+      "iterations": 1,
+      "reference_iterations": 1,
+      "converged": true
+    },
+    {
+      "case": "many-tapers",
+      "source": "Thirty-two tapers, including low-concentration orders",
+      "samples": 129,
+      "k": 32,
+      "nfft": 256,
+      "weighting": "eigen",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 3.9968028886505635e-15,
+        "ratios": 4.218847493575595e-15,
+        "density": 6.071532165918825e-18,
+        "dof": 7.105427357601002e-15
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "maximum-padding",
+      "source": "Short record on the maximum supported Fourier grid",
+      "samples": 113,
+      "k": 3,
+      "nfft": 65536,
+      "weighting": "equal",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 6.522560269672795e-15,
+        "ratios": 3.219646771412954e-15,
+        "density": 5.5212778793389816e-14,
+        "dof": 0.0
+      },
+      "iterations": 0,
+      "reference_iterations": 0,
+      "converged": true
+    },
+    {
+      "case": "maximum-record",
+      "source": "8192 Gaussian samples at the supported record limit",
+      "samples": 8192,
+      "k": 6,
+      "nfft": 8192,
+      "weighting": "adaptive",
+      "max_abs_error": {
+        "frequencies": 0.0,
+        "vectors": 1.8341855811954133e-12,
+        "ratios": 1.389999226830696e-13,
+        "density": 1.2695330897649626e-12,
+        "dof": 7.621459019446775e-11
+      },
+      "iterations": 12,
+      "reference_iterations": 12,
+      "converged": true
+    }
+  ],
+  "compared": {
+    "frequencies": 38366,
+    "vectors": 60128,
+    "ratios": 88,
+    "density": 38366,
+    "dof": 38366
+  },
+  "diagnostic_fields_checked": 26,
+  "max_abs_error": {
+    "frequencies": 0.0,
+    "vectors": 1.8341855811954133e-12,
+    "ratios": 1.389999226830696e-13,
+    "density": 1.4210854715202004e-12,
+    "dof": 1.0624345847531913e-10
+  },
+  "tolerances_abs_rel": {
+    "frequencies": [
+      1e-12,
+      2e-14
+    ],
+    "vectors": [
+      3e-09,
+      2e-08
+    ],
+    "ratios": [
+      3e-10,
+      1e-09
+    ],
+    "density": [
+      2e-11,
+      1e-06
+    ],
+    "dof": [
+      2e-07,
+      2e-07
+    ]
+  },
+  "errors": []
+}

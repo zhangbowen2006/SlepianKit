@@ -1,0 +1,50 @@
+{
+  "pass": true,
+  "source_url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230101&end_date=20230116&station=9414290&product=hourly_height&datum=MLLW&time_zone=gmt&units=metric&format=json",
+  "station": "9414290 San Francisco",
+  "product": "verified hourly_height",
+  "datum": "MLLW",
+  "csv_sha256_utf8_lf": "1c8cf972e2909731f430b6c716875522034de8b388ad11ce2574ce8c999b8cd4",
+  "count": 384,
+  "from_utc": "2023-01-01T00:00:00Z",
+  "through_utc": "2023-01-16T23:00:00Z",
+  "every_interval_seconds": 3600,
+  "fs_samples_per_day": 24.0,
+  "height_range_m": [
+    -0.062,
+    2.345
+  ],
+  "demean": true,
+  "weighting": "eigen",
+  "nw": 2.5,
+  "k": 4,
+  "nfft": 2048,
+  "grid_cycles_per_day": 0.01171875,
+  "rayleigh_cycles_per_day": 0.0625,
+  "half_bandwidth_cycles_per_day": 0.15625,
+  "full_bandwidth_cycles_per_day": 0.3125,
+  "bins_compared": 1025,
+  "max_absolute_density_difference": 2.245426067304379e-14,
+  "peaks": {
+    "diurnal": {
+      "searched_cycles_per_day": [
+        0.7,
+        1.3
+      ],
+      "bin": 88,
+      "cycles_per_day": 1.03125,
+      "period_hours": 23.272727272727273,
+      "density_m2_per_cycle_per_day": 0.5323067327881662
+    },
+    "semidiurnal": {
+      "searched_cycles_per_day": [
+        1.65,
+        2.25
+      ],
+      "bin": 163,
+      "cycles_per_day": 1.91015625,
+      "period_hours": 12.56441717791411,
+      "density_m2_per_cycle_per_day": 0.4752067683068116
+    }
+  }
+}
