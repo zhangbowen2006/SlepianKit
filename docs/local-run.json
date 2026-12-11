@@ -1,0 +1,176 @@
+{
+  "pass": true,
+  "commands": [
+    {
+      "command": [
+        "moon",
+        "version",
+        "--all"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "fmt",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "check",
+        "--deny-warn",
+        "--target",
+        "all"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "build",
+        "--release",
+        "--target",
+        "wasm"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "test",
+        "--target",
+        "wasm",
+        "--deny-warn"
+      ],
+      "exit": 0,
+      "result": "Total tests: 19, passed: 19, failed: 0."
+    },
+    {
+      "command": [
+        "moon",
+        "build",
+        "--release",
+        "--target",
+        "wasm-gc"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "test",
+        "--target",
+        "wasm-gc",
+        "--deny-warn"
+      ],
+      "exit": 0,
+      "result": "Total tests: 19, passed: 19, failed: 0."
+    },
+    {
+      "command": [
+        "moon",
+        "build",
+        "--release",
+        "--target",
+        "js"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "test",
+        "--target",
+        "js",
+        "--deny-warn"
+      ],
+      "exit": 0,
+      "result": "Total tests: 19, passed: 19, failed: 0."
+    },
+    {
+      "command": [
+        "moon",
+        "info"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "run",
+        "cmd/demo"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "moon",
+        "run",
+        "cmd/paired"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/build_wasm.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "node",
+        "tools/host_test.mjs"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "tools/engine_test.mjs"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/oracle.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/cross_oracle.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/noaa_demo.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/consumer.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/build_viewer.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "wasm_bytes": 44900,
+  "wasm_sha256": "0bea00c9ddd53a6376f0d1be1048548d91df2a4860475365ef340599c97ad767"
+}
