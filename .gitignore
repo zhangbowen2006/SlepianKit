@@ -1,0 +1,8 @@
+_build/
+target/
+.mooncakes/
+moon.work
+__pycache__/
+.venv/
+.DS_Store
+web/slepiankit.wasm
