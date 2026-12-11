@@ -299,3 +299,35 @@ test "consume late metadata and align overlapping BWF records" {
   assert_true(o.first_start == 2 && o.second_start == 0 && o.frame_count == 3)
   assert_true(child.read_channel(0, 0, 3) == [0.5, 0.0, -0.5])
 }
+
+///|
+test "BWF excerpts may end at midnight but never contain the next day" {
+  let bare = make_samples([[0.0, 0.25, -0.25, 0.5]], IntegerPCM, 16, Riff)
+  let day = 44100UL * 86400UL
+  let bext = @buffer.Buffer()
+  bext.write_bytes(Bytes::new(320))
+  bext.write_bytes(b"2026-04-01")
+  bext.write_bytes(b"23:59:59")
+  bext.write_uint64_le(day - 3UL)
+  bext.write_bytes(Bytes::new(256))
+  let file = @buffer.Buffer()
+  file.write_bytes(b"RIFF")
+  file.write_uint_le((bare.length() + bext.length()).reinterpret_as_uint())
+  file.write_bytes(bare[8:])
+  write_chunk(file, "bext", bext.to_bytes(), false)
+  let source = open_wave(file.to_bytes())
+  guard open_wave(source.slice(1, 2)).broadcast() is Some(b) else {
+    fail("missing excerpt time reference")
+  }
+  assert_true(b.reference == day - 2UL)
+  for bounds in [(0, 4), (1, 3), (3, 1)] {
+    let rejected = try {
+      ignore(source.slice(bounds.0, bounds.1))
+      false
+    } catch {
+      RangeWave(_) => true
+      _ => false
+    }
+    assert_true(rejected)
+  }
+}

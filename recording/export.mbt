@@ -13,7 +13,9 @@ fn Wave::slice_bext(
     raise UnsupportedWave("cannot rewrite unknown bext version")
   }
   let day = self.fmt.sample_rate.to_uint64() * 86400UL
-  guard bext.reference < day && start.to_uint64() < day - bext.reference else {
+  guard bext.reference < day &&
+    start.to_uint64() < day - bext.reference &&
+    count.to_uint64() <= day - bext.reference - start.to_uint64() else {
     raise RangeWave(
       "slice crosses BWF midnight; explicit date handling required",
     )
@@ -50,44 +52,59 @@ fn Wave::write_markers(
   count : Int32,
 ) -> Unit raise WaveError {
   let end = start + count
-  let points = self.cues().filter(c => start <= c.frame && c.frame < end)
+  let points = self.cue_positions().filter(c => start <= c.1 && c.1 < end)
   if points.is_empty() {
     return
   }
   let be = self.be()
   let records = @buffer.Buffer()
-  let labels = @buffer.Buffer()
-  labels.write_bytes(b"adtl")
+  let retained : Map[UInt32, Int32] = Map([])
   write_u32(records, points.length().reinterpret_as_uint(), be)
   for point in points {
-    let frame = (point.frame - start).reinterpret_as_uint()
-    write_u32(records, point.id, be)
+    let (id, original) = point
+    retained[id] = original
+    let frame = (original - start).reinterpret_as_uint()
+    write_u32(records, id, be)
     write_u32(records, frame, be)
     records.write_bytes(b"data")
     write_u32(records, 0U, be)
     write_u32(records, 0U, be)
     write_u32(records, frame, be)
-    for (key, option) in [("labl", point.label), ("note", point.note)] {
-      if option is Some(s) {
-        let entry = @buffer.Buffer()
-        write_u32(entry, point.id, be)
-        entry.write_string_utf8(s)
-        entry.write_byte(b'\x00')
-        write_chunk(labels, key, entry.to_bytes(), be)
-      }
-    }
-    if point.region_frames is Some(n) {
-      let entry = @buffer.Buffer()
-      write_u32(entry, point.id, be)
-      write_u32(entry, n.min(end - point.frame).reinterpret_as_uint(), be)
-      entry.write_bytes(Bytes::make(12, b'\x00'))
-      write_chunk(labels, "ltxt", entry.to_bytes(), be)
-    }
   }
   write_chunk(dest, "cue ", records.to_bytes(), be)
-  if labels.length() > 4 {
-    write_chunk(dest, "LIST", labels.to_bytes(), be)
-  }
+  // Re-encoding a decoded string would corrupt legacy text. Keep repeated
+  // notes, original code pages and the ltxt purpose/language/text bytes.
+  self.visit_annotations((p, items) => {
+    let labels = @buffer.Buffer()
+    labels.write_bytes(b"adtl")
+    for item in items {
+      let at = item.start
+      let id = u32(p, at, be)
+      guard retained.get(id) is Some(original) else { continue }
+      let stop = at + item.length
+      labels.write_bytes(p[at - 8:at + 4])
+      if item.id == "ltxt" {
+        let n = u32(p, at + 4, be).to_uint64()
+        guard n <= (self.nframes - original).to_uint64() else {
+          raise InvalidWave("cue region exceeds recording")
+        }
+        write_u32(
+          labels,
+          n.to_int().min(end - original).reinterpret_as_uint(),
+          be,
+        )
+        labels.write_bytes(p[at + 8:stop])
+      } else {
+        labels.write_bytes(p[at + 4:stop])
+      }
+      if item.length % 2 != 0 {
+        labels.write_byte(b'\x00')
+      }
+    }
+    if labels.length() > 4 {
+      write_chunk(dest, "LIST", labels.to_bytes(), be)
+    }
+  })
 }
 
 ///|

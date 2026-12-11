@@ -60,7 +60,9 @@ onmessage=async ({data:m})=>{
       const grid=Array.from({length:241},(_,i)=>low+(high-low)*i/240);
       req={operation:m.mode,times:t,samples:x,frequencies:grid,baseline:'offset'};
     }else{
-      req={operation:m.mode,samples:x,fs,nfft,nw:3,k:5,low:0,high:fs/2,alpha:.05,weighting:'eigen',confidence:.95};
+      req={operation:m.mode,samples:x,fs,nfft,nw:3,k:5};
+      if(m.mode==='lines') Object.assign(req,{low:0,high:fs/2,alpha:.05});
+      else Object.assign(req,{weighting:'eigen',confidence:.95});
     }
     const ans=JSON.parse(analysis.analyze(JSON.stringify(req)));
     if(!ans.ok)throw Error('频谱计算失败 · '+ans.error);

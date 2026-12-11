@@ -1,0 +1,29 @@
+{
+  "source": "generated sparse files, stereo signed PCM16 at 48000 Hz",
+  "reader": "Node fs.readSync and compiled MoonBit recording package",
+  "cases": [
+    {
+      "container": "RF64",
+      "frames": 1073742080,
+      "logical_bytes": 4294968400,
+      "allocated_bytes": 196608,
+      "first_checked_offset": 4294966352,
+      "excerpt_offset": 4294968272,
+      "checked_stereo_frames": 512,
+      "bit_exact_excerpt_frames": 32,
+      "overrun_rejected": true
+    },
+    {
+      "container": "BW64",
+      "frames": 1073742080,
+      "logical_bytes": 4294968400,
+      "allocated_bytes": 196608,
+      "first_checked_offset": 4294966352,
+      "excerpt_offset": 4294968272,
+      "checked_stereo_frames": 512,
+      "bit_exact_excerpt_frames": 32,
+      "overrun_rejected": true
+    }
+  ],
+  "pass": true
+}

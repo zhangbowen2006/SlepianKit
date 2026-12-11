@@ -21,6 +21,13 @@ node tools/analyze.mjs examples/jobs/clocks.json
 | 等间隔长记录的分窗谱 | `welch` 接收 `samples, fs, frame, hop, nfft`。输出包含实际完整窗数 `segments` 和末尾未用样本数 `discarded_tail`。 |
 | 不等间隔单路记录的候选周期 | `irregular` 使用逐点 `times, samples` 和预先指定的 `frequencies`，可带 `weights`。时间以秒计时，频率用 Hz。输出的 `power` 是相对于基线模型的拟合改善程度，与功率谱密度单位不同。 |
 
+### 输入约束与结果单位
+
+命令行接收 UTF-8 JSON；文件和标准输入的上限均为 32 MiB。重复键、未知字段、与操作无关的字段，以及带小数的帧号和 FFT 点数都会报错。WAV 任务使用文件头采样率。单次文件请求最多 1,048,576 帧；其中 `conditional`、`lines`、`multitaper` 依赖 DPSS，每段最多 8,192 帧。只有基于数值数组的 `conditional` 才能传多台仪器的独立时间轴。
+
+- `resample` 使用有理比 `up/down`。如果输入给出了 `fs`（WAV 自动提供），结果同时包含 `input_fs` 和 `output_fs`。例如 256 Hz 的 417 帧以 3/2 倍重采样，输出为 384 Hz、626 帧。没有输入采样率时，两个采样率均为 null。JSON 的单次输出最多 1,048,576 点，更长的序列可使用 MoonBit 的流式重采样接口。
+- `ridge` 在闭区间 [low, high] 内寻找随时间变化的主频。偶数 FFT 可包括 Nyquist 频点；奇数 FFT 也允许将 high 设为采样率的一半，实际选取最高可用频率格。没有可测功率的时段在 JSON 的 `frequencies` 和 `bins` 对应位置返回 null，邻段仍然保留。多通道频带积分的半开区间约定见[多通道说明](../multichannel/README.md)。
+
 ## 从 WAV 文件取一段数据
 
 下面用 Python 标准库生成可复验的 100 Hz 人工测试音。这条命令会在构建目录写入 256 帧单声道 16 位 PCM，采样率为 800 Hz。若已有实测录音，可跳过生成，在[示例任务](../examples/jobs/wav-welch.json)的副本里替换路径、帧区间和声道。

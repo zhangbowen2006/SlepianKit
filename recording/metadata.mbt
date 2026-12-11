@@ -117,18 +117,37 @@ priv struct Annotation {
 }
 
 ///|
-fn Wave::annotations(self : Wave) -> Map[UInt32, Annotation] raise WaveError {
-  let result : Map[UInt32, Annotation] = Map([])
+fn Wave::visit_annotations(
+  self : Wave,
+  visit : (Bytes, Array[LocalChunk]) -> Unit raise WaveError,
+) -> Unit raise WaveError {
+  let mut bytes = 0UL
   for c in self.spans {
     if c.id != "LIST" || fourcc(self.read(c.offset, 4), 0) != "adtl" {
       continue
     }
+    bytes += c.size
+    guard bytes <= 33554432UL else {
+      raise RangeWave("cue annotations exceed 32 MiB")
+    }
     let p = self.metadata(c)
-    for item in list_items(p, self.be()) {
-      if item.id != "labl" && item.id != "note" && item.id != "ltxt" {
-        continue
+    let items = list_items(p, self.be()).filter(item => {
+      item.id == "labl" || item.id == "note" || item.id == "ltxt"
+    })
+    for item in items {
+      guard item.length >= (if item.id == "ltxt" { 20 } else { 4 }) else {
+        raise InvalidWave("short cue annotation")
       }
-      guard item.length >= 4 else { raise InvalidWave("short cue annotation") }
+    }
+    visit(p, items)
+  }
+}
+
+///|
+fn Wave::annotations(self : Wave) -> Map[UInt32, Annotation] raise WaveError {
+  let result : Map[UInt32, Annotation] = Map([])
+  self.visit_annotations((p, items) => {
+    for item in items {
       let id = u32(p, item.start, self.be())
       let a = match result.get(id) {
         Some(existing) => existing
@@ -141,20 +160,15 @@ fn Wave::annotations(self : Wave) -> Map[UInt32, Annotation] raise WaveError {
       match item.id {
         "labl" => a.label = Some(text_field(p, item.start + 4, item.length - 4))
         "note" => a.note = Some(text_field(p, item.start + 4, item.length - 4))
-        _ => {
-          guard item.length >= 20 else { raise InvalidWave("short cue region") }
-          a.length = Some(u32(p, item.start + 4, self.be()))
-        }
+        _ => a.length = Some(u32(p, item.start + 4, self.be()))
       }
     }
-  }
+  })
   result
 }
 
 ///|
-/// Resolve cue identifiers, annotation text and optional region extents.
-/// Only offsets into the single PCM/IEEE data chunk are meaningful here.
-pub fn Wave::cues(self : Wave) -> Array[CuePoint] raise WaveError {
+fn Wave::cue_positions(self : Wave) -> Array[(UInt32, Int32)] raise WaveError {
   guard self.chunk("cue ") is Some(c) else { return [] }
   let p = self.metadata(c)
   guard p.length() >= 4 else { raise InvalidWave("short cue directory") }
@@ -162,7 +176,6 @@ pub fn Wave::cues(self : Wave) -> Array[CuePoint] raise WaveError {
   guard count <= ((p.length() - 4) / 24).to_uint64() else {
     raise InvalidWave("truncated cue directory")
   }
-  let annotations = self.annotations()
   let seen : Map[UInt32, Bool] = Map([])
   let result = []
   for i in 0..<count.to_int() {
@@ -181,7 +194,23 @@ pub fn Wave::cues(self : Wave) -> Array[CuePoint] raise WaveError {
     guard pos <= self.nframes.to_uint64() else {
       raise InvalidWave("cue past recording end")
     }
-    let frame = pos.to_int()
+    result.push((id, pos.to_int()))
+  }
+  result
+}
+
+///|
+/// Resolve offsets into a single data chunk. Repeated annotations of the
+/// same kind are summarized by the last entry. Slicing preserves all entries.
+pub fn Wave::cues(self : Wave) -> Array[CuePoint] raise WaveError {
+  let positions = self.cue_positions()
+  if positions.is_empty() {
+    return []
+  }
+  let annotations = self.annotations()
+  let result = []
+  for point in positions {
+    let (id, frame) = point
     let a = annotations.get(id)
     let label = match a {
       Some(v) => v.label

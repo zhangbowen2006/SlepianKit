@@ -2,7 +2,10 @@
   "pass": true,
   "checks": [
     "selected WAVE channel and nonzero frame offset -> odd-length Welch matches SciPy",
-    "selected WAVE channels -> calibrated band conditional coherence",
+    "selected WAVE channels -> band conditional coherence",
+    "BOM-prefixed relative WAVE job -> 417 frames at 256 Hz become 626 at 384 Hz",
+    "duplicate keys, conflicting sources, wrong keys, integer and file-range errors rejected",
+    "oversized and malformed UTF-8 job files rejected before WAVE access",
     "Holm-corrected harmonic line recovers injected 21 Hz",
     "gapped sensor clocks -> explicit common run -> equal to manually aligned samples",
     "out-of-file frame ranges, nonexistent aligned run and repeated time rejected"

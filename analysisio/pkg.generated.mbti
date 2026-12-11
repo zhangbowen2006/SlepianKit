@@ -4,6 +4,8 @@ package "local/slepiankit/analysisio"
 // Values
 pub fn analyze(String) -> String
 
+pub fn check_recording_job(String) -> String
+
 // Errors
 
 // Types and methods

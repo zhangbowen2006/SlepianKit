@@ -147,5 +147,23 @@
       "compared": 15
     }
   ],
+  "marker_roundtrip": [
+    {
+      "container": "RIFF",
+      "repeated_notes": 2,
+      "preserved_code_page": 1252,
+      "preserved_purpose": "capt",
+      "original_length": 9,
+      "excerpt_length": 5
+    },
+    {
+      "container": "RIFX",
+      "repeated_notes": 2,
+      "preserved_code_page": 1252,
+      "preserved_purpose": "capt",
+      "original_length": 9,
+      "excerpt_length": 5
+    }
+  ],
   "pass": true
 }

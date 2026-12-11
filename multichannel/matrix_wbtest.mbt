@@ -199,6 +199,18 @@ test "odd-NFFT one-sided density doubles the last non-Nyquist bin" {
 }
 
 ///|
+test "adjacent half-open bands place all 29 Hz power in the right band" {
+  let x = Array::makei(100, i => {
+    @math.cos(2.0 * @math.PI * 29.0 * i.to_double() / 100.0)
+  })
+  let bank : @mt.Tapers = { vectors: [Array::make(100, 0.1)], ratios: [1.0], }
+  let s = estimate([x], 100.0, bank, 100, demean=false)
+  near_mc(s.band(28.0, 29.0).powers()[0], 0.0, 1.0e-12)
+  near_mc(s.band(29.0, 30.0).powers()[0], 0.5, 1.0e-12)
+  assert_eq(s.frequency(29), 29.0)
+}
+
+///|
 test "DPSS matrix reduces to two-channel API on the shared FFT domain" {
   let n = 64
   let x = Array::makei(n, i => {

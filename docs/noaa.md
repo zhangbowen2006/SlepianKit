@@ -12,7 +12,7 @@
 
 ## 复现与校验
 
-使用已安装的 MoonBit、Node.js、Python、NumPy、SciPy，在项目根目录运行。读取随附 CSV 时无需联网。
+使用已安装的 MoonBit、Node.js、Python、NumPy、SciPy，在项目根目录运行。默认会从[随附的 NOAA API 响应快照](../examples/noaa-9414290-hourly.json)重新提取数据，并逐条对照 CSV 中的站点观测、时刻、数值和原始质量标记。整个复核无需联网。
 
 ```sh
 python tools/build_wasm.py

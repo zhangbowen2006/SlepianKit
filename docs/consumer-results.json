@@ -41,11 +41,11 @@
       "failed": 0
     }
   },
-  "archive_name": "local-slepiankit-0.2.0.zip",
-  "archive_files": 135,
+  "archive_name": "local-slepiankit-0.2.1.zip",
+  "archive_files": 144,
   "module": "local/slepiankit",
-  "version": "0.2.0",
-  "archive_sha256": "76220e39b72a0b009f64bd56f652b498e727553c98b071a696407b648227aa41",
+  "version": "0.2.1",
+  "archive_sha256": "582f4c292478c7001a9ba2115c5cbeaeff5ca0284613377aaf80257f314b781a",
   "imported_library_packages": [
     "local/slepiankit",
     "local/slepiankit/transform",

@@ -368,7 +368,18 @@ pub fn Plan::synthesize(
 ///|
 pub fn Plan::frequencies(self : Plan) -> Array[Double] {
   let n = self.transform.size()
-  Array::makei(n / 2 + 1, b => b.to_double() / n.to_double() * self.rate)
+  Array::makei(n / 2 + 1, b => {
+    // Form the integer product first on ordinary acquisition clocks.
+    // (7/100)*100 rounds above 7 and can exclude an inclusive band edge.
+    let product = self.rate * b.to_double()
+    if 2 * b == n {
+      self.rate * 0.5
+    } else if product.is_inf() {
+      self.rate * (b.to_double() / n.to_double())
+    } else {
+      product / n.to_double()
+    }
+  })
 }
 
 ///|

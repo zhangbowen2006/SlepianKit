@@ -13,6 +13,7 @@ from oracle import ROOT, reference, wasm
 
 
 CSV = ROOT / "examples" / "noaa-9414290-hourly.csv"
+SOURCE = ROOT / "examples" / "noaa-9414290-hourly.json"
 START = datetime(2023, 1, 1, tzinfo=timezone.utc)
 COUNT = 16 * 24
 FS, NW, K, NFFT = 24., 2.5, 4, 2048
@@ -60,8 +61,8 @@ def canonical(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source-json", type=Path,
-                        help="Verify a separately downloaded NOAA API response against the bundled CSV")
+    parser.add_argument("--source-json", type=Path, default=SOURCE,
+                        help="NOAA API response to verify against the CSV (bundled snapshot by default)")
     parser.add_argument("--report", type=Path, help="Also write JSON to this path")
     args = parser.parse_args()
     with CSV.open(encoding="utf-8", newline="") as file:
@@ -70,11 +71,10 @@ def main():
             raise ValueError("Expected time_utc,height_m CSV")
         rows = list(reader)
     values = validate(rows)
-    if args.source_json is not None:
-        imported = rows_from_noaa(args.source_json)
-        validate(imported)
-        if canonical(rows) != canonical(imported):
-            raise ValueError("Bundled timestamps or values differ from the supplied NOAA response")
+    imported = rows_from_noaa(args.source_json)
+    validate(imported)
+    if canonical(rows) != canonical(imported):
+        raise ValueError("Bundled timestamps or values differ from the supplied NOAA response")
     # The time base here is days. One sample per hour gives 24 samples/day.
     params = values, FS, NW, K, NFFT, "eigen", True
     actual, expected = wasm(*params), reference(*params)
@@ -96,6 +96,7 @@ def main():
     report = {"pass": True, "source_url": URL, "station": "9414290 San Francisco",
               "product": "verified hourly_height", "datum": "MLLW",
               "csv_sha256_utf8_lf": hashlib.sha256(canonical(rows)).hexdigest(),
+              "source_json_checked": True, "source_qc_flags": "0,0 on every hourly record",
               "count": len(values), "from_utc": rows[0][0], "through_utc": rows[-1][0],
               "every_interval_seconds": 3600, "fs_samples_per_day": FS,
               "height_range_m": [min(values), max(values)], "demean": True, "weighting": "eigen",

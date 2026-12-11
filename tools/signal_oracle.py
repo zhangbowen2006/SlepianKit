@@ -8,6 +8,7 @@ import argparse
 from collections import defaultdict
 import csv
 from datetime import datetime, timezone
+from itertools import product
 from pathlib import Path
 import json
 import os
@@ -129,6 +130,39 @@ def refs_rate(rng,cases,gold):
     gold['custom_rate']=signal.resample_poly(x,3,5,window=taps)
     cases.append(f'vec("custom_rate",@rs.prototype(3,5,{arr(taps)}).apply({arr(x)}))')
 
+def refs_ridge(cases, gold):
+    # Exhaust every legal path on a deliberately small lattice. This reference
+    # shares neither the MoonBit FFT nor the dynamic-programming recursion.
+    n = 100
+    t = np.arange(n) / n
+    waves = np.stack([np.cos(2*np.pi*f*t) if f else np.zeros(n) for f in [5,5,0,7,7]])
+    freq, psd = signal.periodogram(waves, fs=n, window="hann", detrend=False)
+    band = np.flatnonzero((freq >= 5) & (freq <= 7))
+    idx = np.arange(len(waves))
+    scores = []
+    for candidate in product(band, repeat=len(waves)):
+        jumps = np.diff(candidate)
+        if np.any(np.abs(jumps) > 1):
+            continue
+        density = psd[idx, candidate]
+        cost = np.log(np.maximum(density, np.finfo(float).tiny)).sum() - .25 * (jumps**2).sum()
+        scores.append((float(cost), candidate))
+    scores.sort(reverse=True)
+    if scores[0][0] <= scores[1][0] + 1e-8:
+        raise ValueError("ambiguous ridge reference")
+    path = np.array(scores[0][1])
+    power = psd[idx, path]
+    gold["ridge_path"] = path
+    gold["ridge_density"] = power
+    gold["ridge_observed_hz"] = np.where(power > 0, freq[path], -1.)
+    cases.append(f"""
+let p=@st.plan(Hann,100,100,100,100.0)
+let r=p.ridge(p.analyze({arr(waves.ravel())},Drop),5.0,7.0,1,0.25)
+vec("ridge_path",r.bins.map(i=>i.to_double()))
+vec("ridge_density",r.densities)
+vec("ridge_observed_hz",r.observed_hz().map(v=>v.unwrap_or(-1.0)))
+""")
+
 def weighted_lsq(t,x,w,f,h,baseline,epoch):
     dt=t-epoch
     columns=[np.ones_like(dt)] if baseline!='Zero' else []
@@ -211,6 +245,7 @@ def run():
     rng=np.random.default_rng(61186)
     gold={};cases=[]
     refs_fft(rng,cases,gold); refs_tf(rng,cases,gold); refs_rate(rng,cases,gold)
+    refs_ridge(cases,gold)
     noaa=refs_irregular(rng,cases,gold)
     manifest=(ROOT/'moon.mod').read_text()
     name=re.search(r'^name\s*=\s*"([^"]+)"',manifest,re.M)[1]
@@ -239,7 +274,8 @@ def run():
         report[k]={"compared":int(ref.size),"max_abs":float(np.max(np.abs(obs-ref),initial=0.))}
     return {"pass":True,"backend":"compiled Wasm","scipy":scipy.__version__,"numpy":np.__version__,"seed":61186,
             "references":["NumPy FFT","SciPy ZoomFFT","SciPy windows/NumPy windowed FFT","SciPy Welch, mean and median",
-                          "SciPy resample_poly","NumPy weighted least squares","SciPy lombscargle, floating mean"],
+                          "SciPy periodogram and exhaustive ridge search","SciPy resample_poly",
+                          "NumPy weighted least squares","SciPy lombscargle, floating mean"],
             "noaa_gap_replay":noaa,"traces":len(report),"scalar_comparisons":sum(r['compared'] for r in report.values()),
             "relative_tolerance":2e-9,"absolute_tolerance":2e-10,"fields":report}
 

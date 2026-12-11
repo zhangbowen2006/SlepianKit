@@ -201,9 +201,25 @@ pub(all) struct Ridge {
 }
 
 ///|
+/// Frequencies supported by positive measured power. The fitted path in
+/// `bins` and `frequencies` stays continuous across a silent interval, but
+/// those path positions are predictions and should not be displayed as peaks.
+pub fn Ridge::observed_hz(self : Ridge) -> Array[Double?] {
+  Array::makei(self.frequencies.length(), i => {
+    if i < self.densities.length() && self.densities[i] > 0.0 {
+      Some(self.frequencies[i])
+    } else {
+      None
+    }
+  })
+}
+
+///|
 /// Track a continuous spectral maximum in a bounded frequency band. A jump
 /// of d bins costs penalty*d^2 in log-power units. Backtracking includes all
 /// frames, so a transient local competitor need not divert the track.
+/// Both band edges are inclusive. For odd NFFT the last available frequency
+/// lies below Fs/2. Use `observed_hz` to mask unobserved points in the path.
 pub fn Plan::ridge(
   self : Plan,
   frames : Array[Slice],
@@ -218,7 +234,7 @@ pub fn Plan::ridge(
     finite(hi) &&
     lo >= 0.0 &&
     lo <= hi &&
-    hi <= axis[axis.length() - 1] &&
+    hi <= self.rate * 0.5 &&
     finite(penalty) &&
     penalty >= 0.0 &&
     max_jump >= 0 &&

@@ -9,6 +9,7 @@
     "SciPy ZoomFFT",
     "SciPy windows/NumPy windowed FFT",
     "SciPy Welch, mean and median",
+    "SciPy periodogram and exhaustive ridge search",
     "SciPy resample_poly",
     "NumPy weighted least squares",
     "SciPy lombscargle, floating mean"
@@ -23,8 +24,8 @@
     "diurnal_peak": 0.9974999999999999,
     "semidiurnal_peak": 1.9425
   },
-  "traces": 121,
-  "scalar_comparisons": 5911,
+  "traces": 124,
+  "scalar_comparisons": 5926,
   "relative_tolerance": 2e-09,
   "absolute_tolerance": 2e-10,
   "fields": {
@@ -466,6 +467,18 @@
     },
     "custom_rate": {
       "compared": 12,
+      "max_abs": 0.0
+    },
+    "ridge_path": {
+      "compared": 5,
+      "max_abs": 0.0
+    },
+    "ridge_density": {
+      "compared": 5,
+      "max_abs": 2.1649348980190553e-15
+    },
+    "ridge_observed_hz": {
+      "compared": 5,
       "max_abs": 0.0
     },
     "harmonic_Zero": {

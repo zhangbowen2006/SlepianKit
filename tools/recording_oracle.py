@@ -85,6 +85,43 @@ def inspect(path,start=0,count=0,ch=0,out=None):
     return json.loads(p.stdout)
 
 
+def marker_roundtrip(folder):
+    """Compare encoded annotation bytes, including pieces absent from CuePoint."""
+    cases = []
+    for kind, order in [(b"RIFF","<"), (b"RIFX",">")]:
+        def part(name, payload):
+            return chunk(name, payload, order)
+        def pack(fmt, *values):
+            return struct.pack(order + fmt, *values)
+        def cue(cid, position):
+            return pack("II4sIII", cid, position, b"data", 0, 0, position)
+        def region(length):
+            # Includes the language, code page, purpose and legacy text.
+            return part(b"ltxt", pack("II4sHHHH", 42, length, b"capt", 33, 12, 1, 1252)
+                        + b"caf\xe9\0")
+        label = part(b"labl", pack("I", 42) + b"caf\xe9\0")
+        notes = part(b"note", pack("I", 42) + b"take 1\0") + part(b"note", pack("I", 42) + b"take 2\0")
+        outside = part(b"labl", pack("I", 77) + b"outside\0")
+        source = riff([part(b"fmt ", basic_fmt(16, endian=order)),
+                       part(b"cue ", pack("I", 2) + cue(42, 3) + cue(77, 12)),
+                       part(b"LIST", b"adtl" + label + outside),
+                       part(b"LIST", b"adtl" + region(9) + notes),
+                       part(b"data", bytes(16 * 4))], kind)
+        src = folder / (kind.decode() + "-labels.wav")
+        dest = src.with_name(src.stem + "-out.wav")
+        src.write_bytes(source)
+        inspect(src, 2, 6, 0, dest)
+        data = dest.read_bytes()
+        assert part(b"cue ", pack("I", 1) + cue(42, 1)) in data
+        assert part(b"LIST", b"adtl" + label) in data
+        assert part(b"LIST", b"adtl" + region(5) + notes) in data
+        assert b"outside" not in data
+        assert inspect(dest)["cues"] == [dict(id=42, frame=1, label="café", note="take 2", length=5)]
+        cases.append(dict(container=kind.decode(), repeated_notes=2, preserved_code_page=1252,
+                          preserved_purpose="capt", original_length=9, excerpt_length=5))
+    return cases
+
+
 def spectral_case(folder):
     rng=np.random.default_rng(8128)
     t=np.arange(1001)/2048.
@@ -237,9 +274,10 @@ def main():
             except ValueError:rejections.append(key)
             else:raise AssertionError(key+" was accepted")
         spectra=spectral_case(root)
+        markers=marker_roundtrip(root)
     report=dict(scipy=scipy.__version__,numpy=np.__version__,cases=rows,rejected=rejections,
                 samples_compared=sample_checks,spectral_pipeline=spectra,
-                installed_scipy_fixtures=upstream_examples())
+                installed_scipy_fixtures=upstream_examples(), marker_roundtrip=markers)
     report["pass"]=True
     result=json.dumps(report,indent=2)
     if args.report:args.report.write_text(result+"\n",encoding="utf8")

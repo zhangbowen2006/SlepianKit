@@ -12,13 +12,20 @@ fn nullable(v : Double?) -> Json {
 }
 
 ///|
+fn[T : @json.FromJson] decode_field(key : String, v : Json) -> T raise {
+  @json.from_json(v) catch {
+    e => raise BadRequest(key + ": " + e.to_string())
+  }
+}
+
+///|
 fn[T : @json.FromJson] optional_field(
   obj : Map[String, Json],
   key : String,
 ) -> T? raise {
   match obj.get(key) {
     None | Some(Null) => None
-    Some(v) => Some(@json.from_json(v))
+    Some(v) => Some(decode_field(key, v))
   }
 }
 
@@ -30,7 +37,7 @@ fn[T : @json.FromJson] option(
 ) -> T raise {
   match obj.get(key) {
     None => fallback
-    Some(value) => @json.from_json(value)
+    Some(value) => decode_field(key, value)
   }
 }
 
@@ -42,7 +49,7 @@ fn[T : @json.FromJson] require(
   guard obj.get(key) is Some(v) else {
     raise BadRequest("missing field: " + key)
   }
-  @json.from_json(v)
+  decode_field(key, v)
 }
 
 ///|
@@ -88,14 +95,25 @@ fn fft_size(n : Int32) -> Int32 {
 }
 
 ///|
-fn execute(request : String) -> Json raise {
+fn parse_job(
+  request : String,
+  recorded : Bool,
+) -> (String, Map[String, Json]) raise {
   guard request.length() <= 33554432 else {
     raise BadRequest("request exceeds 32 Mi characters")
   }
-  guard @json.parse(request, reject_duplicate_keys=true) is Object(obj) else {
-    raise BadRequest("expected a JSON object")
+  let doc = @json.parse(request, reject_duplicate_keys=true) catch {
+    e => raise BadRequest(e.to_string())
   }
+  guard doc is Object(obj) else { raise BadRequest("expected a JSON object") }
   let op : String = require(obj, "operation")
+  validate_fields(obj, op, recorded)
+  (op, obj)
+}
+
+///|
+fn execute(request : String) -> Json raise {
+  let (op, obj) = parse_job(request, false)
   if op == "clocks" {
     let axes : Array[Array[Double]] = require(obj, "time_axes")
     let alignment = @ir.align_clocks(
@@ -191,12 +209,32 @@ fn execute(request : String) -> Json raise {
       "reflect" => Reflect
       _ => raise BadRequest("unknown resampling edge")
     }
-    let y = c.apply(x, edge~)
+    guard c.output_length(x.length()) <= 1048576 else {
+      raise BadRequest(
+        "resample JSON output exceeds 1048576 samples; use the streaming converter",
+      )
+    }
     let (a, b) = c.ratio()
+    let input_rate : Double? = optional_field(obj, "fs")
+    let output_rate = match input_rate {
+      None => None
+      Some(fs) => {
+        let rate = fs * (a.to_double() / b.to_double())
+        guard rate > 0.0 && !rate.is_inf() else {
+          raise BadRequest(
+            "fs must give a finite positive output sampling rate",
+          )
+        }
+        Some(rate)
+      }
+    }
+    let y = c.apply(x, edge~)
     return {
       "samples": Json(y),
       "up": Json(a),
       "down": Json(b),
+      "input_fs": nullable(input_rate),
+      "output_fs": nullable(output_rate),
       "input_lookahead": Json(c.input_lookahead()),
     }
   }
@@ -277,11 +315,18 @@ fn execute(request : String) -> Json raise {
       option(obj, "max_jump", 3),
       option(obj, "penalty", 0.25),
     )
+    let measured = r.observed_hz()
+    let bins = Array::makei(r.bins.length(), i => {
+      match measured[i] {
+        None => Json::null()
+        Some(_) => Json(r.bins[i])
+      }
+    })
     return {
       "starts": Json(r.starts),
-      "frequencies": Json(r.frequencies),
+      "frequencies": Json::array(measured.map(nullable)),
       "density": Json(r.densities),
-      "bins": Json(r.bins),
+      "bins": Json::array(bins),
     }
   }
   guard op == "multitaper" || op == "lines" else {
@@ -342,7 +387,7 @@ pub fn analyze(request : String) -> String {
     let result = execute(request)
     { "ok": true, "result": result }
   } catch {
-    e => { "ok": false, "error": Json(e.to_string()) }
+    e => { "ok": false, "error": Json(error_message(e)) }
   }
   answer.stringify()
 }

@@ -46,7 +46,7 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 51, passed: 51, failed: 0."
+      "result": "Total tests: 60, passed: 60, failed: 0."
     },
     {
       "command": [
@@ -67,7 +67,7 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 51, passed: 51, failed: 0."
+      "result": "Total tests: 60, passed: 60, failed: 0."
     },
     {
       "command": [
@@ -88,14 +88,15 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 51, passed: 51, failed: 0."
+      "result": "Total tests: 60, passed: 60, failed: 0."
     },
     {
       "command": [
         "moon",
         "info"
       ],
-      "exit": 0
+      "exit": 0,
+      "unchanged_public_interfaces": 13
     },
     {
       "command": [
@@ -210,6 +211,14 @@
     {
       "command": [
         "python",
+        "tools/large_wave_check.py"
+      ],
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
         "tools/build_viewer.py"
       ],
       "exit": 0
@@ -240,20 +249,21 @@
     }
   ],
   "browser_requested": true,
+  "large_wave_requested": true,
   "artifacts": {
     "web/slepiankit.wasm": {
       "bytes": 45237,
-      "sha256": "f6d47962bd7c6ab3adb932c885c1811fbdc7bae1bcb6b3b1bc182fa06fc9a2ce"
+      "sha256": "ca0aca0df0eda10978b95be7bef70b86dc31b7b02bf7029b6b2ae4f631b3da33"
     },
     "web/viewer.html": {
       "bytes": 108751,
-      "sha256": "ddbacc188c1c9f2cf30925b071b0da6e5980f3334049e33a8c97f34971c46f77"
+      "sha256": "2b9a5b96606f48949e14b5d122f2f99ba08848b442f8668f547f62f349c5289f"
     },
     "web/lab.html": {
-      "bytes": 1246423,
-      "sha256": "cf1c92c79d7aeb6ce2de4b0b0d8da9c2c925138717e1825812e69efb36223f31"
+      "bytes": 1287405,
+      "sha256": "2b1b9ac54dc22a73be07009e8a492f597bf87f371026115c325d536dc8b73c9a"
     }
   },
   "wasm_bytes": 45237,
-  "wasm_sha256": "f6d47962bd7c6ab3adb932c885c1811fbdc7bae1bcb6b3b1bc182fa06fc9a2ce"
+  "wasm_sha256": "ca0aca0df0eda10978b95be7bef70b86dc31b7b02bf7029b6b2ae4f631b3da33"
 }

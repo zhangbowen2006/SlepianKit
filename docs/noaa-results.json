@@ -5,6 +5,8 @@
   "product": "verified hourly_height",
   "datum": "MLLW",
   "csv_sha256_utf8_lf": "1c8cf972e2909731f430b6c716875522034de8b388ad11ce2574ce8c999b8cd4",
+  "source_json_checked": true,
+  "source_qc_flags": "0,0 on every hourly record",
   "count": 384,
   "from_utc": "2023-01-01T00:00:00Z",
   "through_utc": "2023-01-16T23:00:00Z",

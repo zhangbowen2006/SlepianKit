@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import subprocess
 import tempfile
 import zipfile
@@ -228,6 +229,8 @@ def extract(archive, library):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--report", type=Path, help="save the result in UTF-8 JSON")
+    ap.add_argument("--archive", type=Path, help="test this exact local MoonBit package without rebuilding it")
+    ap.add_argument("--save-archive", type=Path, help="write the exact tested package here after all backends pass")
     ap.add_argument("--scratch-parent", type=Path, default=ROOT.parent,
                     help="temporary workspace parent outside the checkout; defaults to its parent")
     opts = ap.parse_args()
@@ -247,11 +250,14 @@ def main():
             if work.is_relative_to(ROOT):
                 raise RuntimeError("consumer temporary directory must be outside the source checkout")
             build = work / "packed"
-            run(["moon", "package", "--frozen", "--target-dir", str(build)], ROOT)
-            archives = list((build/"publish").glob("*.zip"))
-            if len(archives) != 1:
-                raise RuntimeError("expected one newly produced package")
-            archive = archives[0]
+            if opts.archive is None:
+                run(["moon", "package", "--frozen", "--target-dir", str(build)], ROOT)
+                archives = list((build/"publish").glob("*.zip"))
+                if len(archives) != 1:
+                    raise RuntimeError("expected one newly produced package")
+                archive = archives[0]
+            else:
+                archive = opts.archive.resolve()
             library = work / "library"
             stage = "extract"
             names = extract(archive, library)
@@ -285,6 +291,9 @@ def main():
                     raise RuntimeError(f"expected {expected} passing external tests\n"+log)
                 report["test_results"][target] = dict(zip(("total","passed","failed"),
                                                         map(int,counts.groups())))
+            if opts.save_archive:
+                opts.save_archive.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(archive, opts.save_archive)
             report["pass"] = True
         except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
             # Diagnostics go to the terminal; no machine-specific paths enter the report.

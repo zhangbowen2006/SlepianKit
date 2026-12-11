@@ -55,6 +55,7 @@ pub(all) struct Ridge {
   densities : Array[Double]
   starts : Array[Int32]
 }
+pub fn Ridge::observed_hz(Self) -> Array[Double?]
 
 pub(all) struct Slice {
   start : Int32

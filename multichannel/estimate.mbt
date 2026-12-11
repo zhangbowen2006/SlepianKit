@@ -37,7 +37,16 @@ pub fn SpectralMatrix::frequency(
   guard b >= 0 && b < self.bins else {
     raise Invalid("frequency bin outside spectrum")
   }
-  self.fs * (b.to_double() / self.nfft.to_double())
+  // Keep exactly representable bin centers on their half-open band edges.
+  // An early b/nfft division sends 29 Hz into [28,29) at Fs=NFFT=100.
+  let product = self.fs * b.to_double()
+  if 2 * b == self.nfft {
+    self.fs * 0.5
+  } else if product.is_inf() {
+    self.fs * (b.to_double() / self.nfft.to_double())
+  } else {
+    product / self.nfft.to_double()
+  }
 }
 
 ///|

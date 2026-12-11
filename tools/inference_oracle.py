@@ -8,6 +8,7 @@ import argparse
 import csv
 import json
 import math
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -191,8 +192,11 @@ def main():
         client=work/"client"
         client.mkdir()
         (work/"moon.work").write_text('members = ["../'+ROOT.name+'","client"]\n',encoding="utf8")
-        (client/"moon.mod").write_text('name = "validation/infer"\nversion="0.0.1"\nimport { "local/slepiankit@0.2.0" }\n',encoding="utf8")
-        (client/"moon.pkg").write_text('import { "local/slepiankit" @mt, "local/slepiankit/inference" @inf, }\npkgtype(kind: "executable")\n',encoding="utf8")
+        manifest=(ROOT/"moon.mod").read_text(encoding="utf8")
+        name=re.search(r'^name\s*=\s*"([^"]+)"',manifest,re.M)[1]
+        version=re.search(r'^version\s*=\s*"([^"]+)"',manifest,re.M)[1]
+        (client/"moon.mod").write_text(f'name = "validation/infer"\nversion="0.0.1"\nimport {{ "{name}@{version}" }}\n',encoding="utf8")
+        (client/"moon.pkg").write_text(f'import {{ "{name}" @mt, "{name}/inference" @inf, }}\npkgtype(kind: "executable")\n',encoding="utf8")
         source="fn probe() -> Unit raise @mt.MTError {\n"+"\n".join(body)+'\n}\nfn main { probe() catch { _ => abort("probe error") } }\n'
         (client/"main.mbt").write_text(source,encoding="utf8")
         proc=subprocess.run(["moon","run","--frozen","--target","wasm-gc","."],cwd=client,

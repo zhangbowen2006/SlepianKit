@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
@@ -22,7 +23,7 @@ ORACLES = (
 )
 
 
-def commands(browser):
+def commands(browser, large_wave=False):
     """Yield the public command and the kind of evidence to verify."""
     yield ["moon", "version", "--all"], None
     yield ["moon", "fmt", "--check"], None
@@ -38,6 +39,8 @@ def commands(browser):
     yield ["node", "--test", "tools/engine_test.mjs"], None
     for name in ORACLES:
         yield [PY, f"tools/{name}.py"], "pass"
+    if large_wave:
+        yield [PY, "tools/large_wave_check.py"], "pass"
     yield [PY, "tools/build_viewer.py"], None
     yield [PY, "tools/build_lab.py"], None
     if browser:
@@ -78,10 +81,23 @@ def check_json(path, kind):
         raise ValueError("lab did not complete the offline smoke checks")
 
 
+def interfaces():
+    result = {}
+    for root, folders, files in os.walk(ROOT):
+        folders[:] = [p for p in folders if not p.startswith(".") and p not in ("_build", "target")]
+        for name in files:
+            if name.endswith(".mbti"):
+                path = Path(root) / name
+                result[path.relative_to(ROOT).as_posix()] = path.read_text(encoding="utf8")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="Write a portable aggregate JSON report")
     parser.add_argument("--browser", action="store_true", help="Also run both Chromium smoke tests")
+    parser.add_argument("--large-wave", action="store_true", help="Exercise real >4 GiB sparse RF64/BW64 files on a sparse-capable filesystem")
+    parser.add_argument("--receipts", type=Path, help="Keep the complete successful oracle and browser JSON reports in this directory")
     args = parser.parse_args()
     records = []
     passed = True
@@ -91,7 +107,7 @@ def main():
     build_dir = ROOT / "_build"
     build_dir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".verify-", dir=build_dir) as tmp:
-        for index, (cmd, kind) in enumerate(commands(args.browser)):
+        for index, (cmd, kind) in enumerate(commands(args.browser, args.large_wave)):
             display = ["python" if part == PY else part for part in cmd]
             record = {"command": display}
             records.append(record)
@@ -99,6 +115,7 @@ def main():
             dest = Path(tmp) / f"{index}.json"
             actual = cmd + (["--report", str(dest)] if kind in ("pass", "viewer", "lab") else [])
             try:
+                old = interfaces() if cmd == ["moon", "info"] else None
                 p = subprocess.run(actual, cwd=ROOT, capture_output=True, text=True,
                                    encoding="utf-8", errors="replace", env=env, timeout=360)
                 record["exit"] = p.returncode
@@ -112,6 +129,15 @@ def main():
                 elif kind:
                     check_json(dest, kind)
                     record["validated_json"] = True
+                    if args.receipts:
+                        args.receipts.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(dest, args.receipts / (Path(cmd[1]).stem + ".json"))
+                if old is not None:
+                    current = interfaces()
+                    changed = [k for k in old.keys() | current.keys() if old.get(k) != current.get(k)]
+                    if changed:
+                        raise ValueError("outdated generated public interfaces: " + ", ".join(sorted(changed)))
+                    record["unchanged_public_interfaces"] = len(current)
             except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 # Local paths and temporary data may occur in exception messages
                 # or child command lines. Keep those diagnostics on stderr only.
@@ -119,7 +145,8 @@ def main():
                 record["error"] = type(exc).__name__
                 passed = False
                 break
-    report = {"pass": passed, "commands": records, "browser_requested": args.browser}
+    report = {"pass": passed, "commands": records, "browser_requested": args.browser,
+              "large_wave_requested": args.large_wave}
     if passed:
         artifacts = {}
         for name in ("web/slepiankit.wasm", "web/viewer.html", "web/lab.html"):

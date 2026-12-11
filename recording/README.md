@@ -43,7 +43,8 @@ let result = plan.analyze(w, 0, 0, n)
 
 - 只支持单个连续 data 块和未压缩定长样本。遇到 ADPCM、分段 wavl、未知子格式 GUID 或不完整帧会明确报错。不会推断物理校准、重采样或补写缺失时间。
 - RF64 的目录和偏移是真正的 UInt64。公开帧索引最大 2,147,483,647；能越过 4 GiB 并不代表可分析无限长的文件。单次读最多 16M 个输出标量，文件模式按约 64 KiB 块跨声道解码。内存切片最多 128 MiB 音频；增量写入每批最多 16 MiB。
-- 读取文件目录时跳过未知块，切片不会盲目复制含旧时间轴的私有块、iXML 或 ADM。ltxt 保留区域长度，重新生成的辅助用途/语言字段为空。跨午夜 BWF、跨采样率同步、丢帧恢复不在本版范围。未知 bext 版本不允许重写。
+- 读取文件目录时跳过未知块，切片不复制含旧时间轴的私有块、iXML 或 ADM。对保留的 cue，切片按字节保留 labl、note 和 ltxt 的文本、用途、语言与代码页，只更新区域长度。同类注释重复时，`cues()` 显示最后一条，导出保留所有条目。展示文字时优先按 UTF-8 解码，失败时逐字节映射，不推断本地字符集。单个元数据块上限 8 MiB，关联注释列表总上限 32 MiB。
+- BWF 片段可以恰好结束于午夜，但不能包含次日的样本。跨采样率同步、丢帧恢复不在本版范围。未知 bext 版本不允许重写。
 - 录音级密度按完整分析窗等权平均，min/max 给出跨窗变化范围。重叠窗有关联，不能把窗数直接换算为独立观测的自由度。双路固定浓集率权重，任一自谱为零时相干度没有定义。
 - 单文件、双路或重叠示例依赖采样同步这一前提，没有认证过任何具体品牌的记录仪。本项目没有对整个 BW64 的 ADM 元数据作完整实现。
 
@@ -54,7 +55,9 @@ moon test recording --target wasm --deny-warn
 python tools/recording_oracle.py
 ```
 
-[差分结果](../docs/recording-results.json) 来自 11 个独立生成的文件。SciPy 和 Python 标准库负责产生或解码多数样本；带 ds64 表的案例额外对照原始 NumPy 数组，因为 SciPy 对这些表项的支持有限。样本值与实际导出片段均逐点核对。另用 SciPy 逐窗 periodogram 与 CSD 验证立体声 WAV 到 129 个谱点的整条路径。大于 4 GiB 的偏移来自虚拟稀疏数据源测试，没有把它描述成实测的 4 GiB 仪器录音。
+[差分结果](../docs/recording-results.json) 覆盖 11 个独立生成的音频案例。SciPy 和 Python 标准库负责产生或解码多数样本。带 ds64 表的案例额外对照原始 NumPy 数组，因为 SciPy 对这些表项的支持有限。另用 SciPy 逐窗 periodogram 与 CSD 验证立体声 WAV 到 129 个谱点的整条路径。两份专用 RIFF/RIFX 文件按字节核对了[区域标记与关联文本](https://www.recordingblogs.com/wiki/associated-data-list-chunk-of-a-wave-file)的导出，包含代码页 1252、重复注释及 9 帧截短至 5 帧的区域。
+
+在支持稀疏文件的卷上还可以执行 `python tools/large_wave_check.py`。[大文件实测记录](../docs/large-wave-results.json)来自两个实际创建的 RF64、BW64 文件，各自逻辑长度 4,294,968,400 字节。在本机每个文件分配了 196,608 字节。测试经 Node 文件系统读取 512 帧跨越 4 GiB 边界的双声道数据，按位比对了从 4 GiB 之后截出的最后 32 帧，并检查越界请求被拒绝。脚本在项目构建目录先验证稀疏分配，Windows 上使用 [FSCTL_SET_SPARSE](https://learn.microsoft.com/en-us/windows/win32/api/winioctl/ni-winioctl-fsctl_set_sparse)，不支持时终止。数据由测试脚本生成，用来验证大偏移寻址，未测试连续读取数 GiB 实际采集样本的吞吐量。
 
 格式依据包括 [McGill WAVE 文档](https://www.mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/WAVE.html)、[EBU Tech 3306 RF64](https://tech.ebu.ch/docs/tech/tech3306v1_1.pdf)、[EBU Tech 3285 BWF](https://tech.ebu.ch/docs/tech/tech3285.pdf) 及 [ITU-R BS.2088 BW64](https://www.itu.int/rec/R-REC-BS.2088/en)。本实现按格式说明独立编写。测试信号由脚本生成，不分发第三方录音。
 
