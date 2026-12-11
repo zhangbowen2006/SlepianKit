@@ -23,6 +23,8 @@ export async function loadEngine(bytes) {
         if (e.calculate() !== bins) throw new RangeError('Spectrum outside the numerical range');
         return {frequencies:read(0), density:read(1), dof:read(2), iterations:e.status(0), converged:e.status(1) === 1};
       },
+      // Paired spectra always use concentration weights for both channels.
+      // The configured weighting selects the single-channel run() estimator only.
       cross(x, y) {
         validate(x); validate(y);
         if (k < 2) throw new RangeError('Coherence requires two or more tapers');

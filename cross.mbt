@@ -25,7 +25,7 @@ pub fn cross_spectrum(
   guard x.length() == y.length() else {
     raise Invalid("paired records must have the same length")
   }
-  spec_validate_grid(x.length(), nfft, fs)
+  validate_grid(x.length(), nfft, fs)
   spec_validate_tapers(tapers, x.length())
   let mut positive = 0
   let mut top = 0.0

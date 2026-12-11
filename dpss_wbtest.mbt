@@ -94,6 +94,8 @@ test "DPSS invalid dimensions and nonfinite bandwidth produce a typed error" {
       (64, 3.0, 33),
       (64, 0.0 / 0.0, 3),
       (64, 1.0 / 0.0, 3),
+      (8, 1L.reinterpret_as_double(), 1),
+      (8, 8L.reinterpret_as_double(), 1),
     ] {
     let result = Ok(dpss(n, nw, k)) catch { err => Err(err) }
     assert_true(result is Err(Invalid(_)))

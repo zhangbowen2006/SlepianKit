@@ -216,6 +216,7 @@ fn dpss_concentration(
 /// The half-bandwidth W is nw/n cycles per sample. Supports 2..8192 samples
 /// and 1..min(32,n) tapers, with 0 < nw < n/2. Low-concentration tapers
 /// are retained so the caller can choose a cut-off for their application.
+/// W must be a normal binary64 number to retain precision in the sinc kernel.
 pub fn dpss(n : Int32, nw : Double, k : Int32) -> Tapers raise MTError {
   guard n >= 2 && n <= 8192 else { raise Invalid("DPSS n must be in 2..8192") }
   guard nw > 0.0 && nw < n.to_double() / 2.0 else {
@@ -226,6 +227,9 @@ pub fn dpss(n : Int32, nw : Double, k : Int32) -> Tapers raise MTError {
   }
   let dn = n.to_double()
   let w = nw / dn
+  guard w >= 2.2250738585072014e-308 else {
+    raise Invalid("NW/n is too small to represent a normal binary64 bandwidth")
+  }
   let angle = 2.0 * @math.PI * w
   let cosine = @math.cos(angle)
   let diagonal = Array::makei(n, fn(i) {

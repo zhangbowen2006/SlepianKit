@@ -213,3 +213,23 @@ test "invalid samples rates grids and manually constructed tapers are rejected" 
   assert_true(rejects(x, 1.0, { vectors: r.vectors, ratios: [1.01], }, 4))
   assert_true(rejects(x, 1.0, { vectors: r.vectors, ratios: [0.0], }, 4))
 }
+
+///|
+test "subnormal bin spacing must define distinct, equally spaced centers" {
+  let u = 1L.reinterpret_as_double()
+  let x = [0.0, 0.0, 0.0, 0.0]
+  let bank = dpss(4, 1.0, 2)
+  let bad = 10.0 * u
+  let a = Ok(estimate(x, bad, bank, 16, Equal)) catch { e => Err(e) }
+  let b = Ok(cross_spectrum(x, x, bad, bank, 16)) catch { e => Err(e) }
+  let c = Ok(monitor(4, 1, bad, 1.0, 2, 16, Equal)) catch { e => Err(e) }
+  assert_true(
+    a is Err(Invalid(_)) && b is Err(Invalid(_)) && c is Err(Invalid(_)),
+  )
+  // Exactly representable subnormal spacing remains supported.
+  let s = estimate(x, 16.0 * u, bank, 16, Equal)
+  for i in 0..<s.frequencies.length() {
+    assert_eq(s.frequencies[i], i.to_double() * u)
+  }
+  assert_eq(s.band_power(0.0, 8.0 * u), 0.0)
+}

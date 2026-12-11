@@ -239,7 +239,9 @@ fn spec_adapt(
 }
 
 ///|
-fn spec_validate_grid(
+/// Validate a record length, FFT size and exactly representable bin spacing.
+/// A rounded subnormal spacing can collapse adjacent frequency centers.
+pub fn validate_grid(
   n : Int32,
   nfft : Int32,
   fs : Double,
@@ -247,7 +249,8 @@ fn spec_validate_grid(
   guard n >= 2 && n <= nfft && nfft <= 65536 && (nfft & (nfft - 1)) == 0 else {
     raise Invalid("nfft must be a power of two in [n,65536], n >= 2")
   }
-  guard spec_finite(fs) && fs > 0.0 && fs / nfft.to_double() > 0.0 else {
+  let df = fs / nfft.to_double()
+  guard spec_finite(fs) && fs > 0.0 && df > 0.0 && df * nfft.to_double() == fs else {
     raise Invalid(
       "sample rate must be finite and support the requested frequency grid",
     )
@@ -287,7 +290,7 @@ pub fn estimate(
   tolerance~ : Double = 1.0e-8,
 ) -> Spectrum raise MTError {
   let n = samples.length()
-  spec_validate_grid(n, nfft, fs)
+  validate_grid(n, nfft, fs)
   guard max_iter > 0 &&
     max_iter <= 1000 &&
     spec_finite(tolerance) &&

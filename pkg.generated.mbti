@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit"
+
+// Values
+pub fn cross_spectrum(Array[Double], Array[Double], Double, Tapers, Int32, demean? : Bool) -> CrossSpectrum raise MTError
+
+pub fn dpss(Int32, Double, Int32) -> Tapers raise MTError
+
+pub fn estimate(Array[Double], Double, Tapers, Int32, Weighting, demean? : Bool, max_iter? : Int32, tolerance? : Double) -> Spectrum raise MTError
+
+pub fn monitor(Int32, Int32, Double, Double, Int32, Int32, Weighting, demean? : Bool) -> Monitor raise MTError
+
+pub fn validate_grid(Int32, Int32, Double) -> Unit raise MTError
+
+// Errors
+pub(all) suberror MTError {
+  Invalid(String)
+  Numerical(String)
+}
+
+// Types and methods
+pub(all) struct CrossSpectrum {
+  frequencies : Array[Double]
+  real : Array[Double]
+  imag : Array[Double]
+  coherence : Array[Double?]
+}
+
+pub(all) struct Frame {
+  start : Int64
+  spectrum : Spectrum
+}
+
+pub struct Monitor {
+  // private fields
+}
+pub fn Monitor::push(Self, Double) -> Frame? raise MTError
+pub fn Monitor::reset(Self) -> Unit
+pub fn Monitor::sample_count(Self) -> Int64
+
+pub(all) struct Spectrum {
+  frequencies : Array[Double]
+  density : Array[Double]
+  dof : Array[Double]
+  iterations : Int32
+  converged : Bool
+}
+pub fn Spectrum::band_power(Self, Double, Double) -> Double raise MTError
+
+pub(all) struct Tapers {
+  vectors : Array[Array[Double]]
+  ratios : Array[Double]
+}
+
+pub(all) enum Weighting {
+  Equal
+  Eigen
+  Adaptive
+}
+
+// Type aliases
+
+// Traits

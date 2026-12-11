@@ -8,8 +8,16 @@ options(
   link: {
     "wasm": {
       "exports": [
-        "configure", "put", "calculate", "bin_value", "window_value", "ratio", "status",
-        "put_second", "calculate_cross", "cross_value",
+        "configure",
+        "put",
+        "calculate",
+        "bin_value",
+        "window_value",
+        "ratio",
+        "status",
+        "put_second",
+        "calculate_cross",
+        "cross_value",
       ],
     },
   },
