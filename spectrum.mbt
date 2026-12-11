@@ -15,7 +15,7 @@ pub(all) struct Spectrum {
   frequencies : Array[Double]
   density : Array[Double]
   dof : Array[Double]
-  iterations : Int
+  iterations : Int32
   converged : Bool
 }
 
@@ -89,7 +89,7 @@ fn spec_finite(v : Double) -> Bool {
 /// Extract floor(log2(x)) from finite positive binary64, even for subnormals.
 /// Scaling with exact powers of two preserves small variations on a large DC
 /// component and avoids overflow when the physical unit is exceptionally large.
-fn spec_exponent(x : Double) -> Int {
+fn spec_exponent(x : Double) -> Int32 {
   if x == 0.0 {
     return 0
   }
@@ -102,7 +102,10 @@ fn spec_exponent(x : Double) -> Int {
 }
 
 ///|
-fn spec_prepare(x : Array[Double], demean : Bool) -> (Array[Double], Double, Int) raise MTError {
+fn spec_prepare(
+  x : Array[Double],
+  demean : Bool,
+) -> (Array[Double], Double, Int32) raise MTError {
   let mut largest = 0.0
   for v in x {
     guard spec_finite(v) else { raise Invalid("samples must be finite") }
@@ -119,7 +122,7 @@ fn spec_prepare(x : Array[Double], demean : Bool) -> (Array[Double], Double, Int
       u[i] = u[i] - anchor
       let y = u[i] - c
       let t = sum + y
-      c = (t - sum) - y
+      c = t - sum - y
       sum = t
     }
     let mean = sum / u.length().to_double()
@@ -135,7 +138,7 @@ fn spec_prepare(x : Array[Double], demean : Bool) -> (Array[Double], Double, Int
 }
 
 ///|
-fn spec_validate_tapers(tapers : Tapers, n : Int) -> Unit raise MTError {
+fn spec_validate_tapers(tapers : Tapers, n : Int32) -> Unit raise MTError {
   let k = tapers.vectors.length()
   guard k >= 1 && k <= 32 && k <= n && tapers.ratios.length() == k else {
     raise Invalid("need 1..min(32,n) tapers and matching concentration ratios")
@@ -148,7 +151,9 @@ fn spec_validate_tapers(tapers : Tapers, n : Int) -> Unit raise MTError {
     }
     any_positive = any_positive || ratio > 0.0
     let h = tapers.vectors[a]
-    guard h.length() == n else { raise Invalid("taper and sample lengths differ") }
+    guard h.length() == n else {
+      raise Invalid("taper and sample lengths differ")
+    }
     let mut energy = 0.0
     for v in h {
       energy += v * v
@@ -162,7 +167,9 @@ fn spec_validate_tapers(tapers : Tapers, n : Int) -> Unit raise MTError {
       for t in 0..<n {
         dot += h[t] * other[t]
       }
-      guard dot.abs() <= 1.0e-7 else { raise Invalid("tapers must be orthogonal") }
+      guard dot.abs() <= 1.0e-7 else {
+        raise Invalid("tapers must be orthogonal")
+      }
     }
   }
   guard any_positive else { raise Invalid("all concentration ratios are zero") }
@@ -171,7 +178,11 @@ fn spec_validate_tapers(tapers : Tapers, n : Int) -> Unit raise MTError {
 ///|
 /// Return the weighted spectral mean and equivalent number of tapers.
 /// Rescale before squaring to handle uniformly tiny weights.
-fn spec_combine(powers : Array[Array[Double]], bin : Int, weights : Array[Double]) -> (Double, Double) {
+fn spec_combine(
+  powers : Array[Array[Double]],
+  bin : Int32,
+  weights : Array[Double],
+) -> (Double, Double) {
   let mut top = 0.0
   for w in weights {
     top = top.max(w)
@@ -192,7 +203,12 @@ fn spec_combine(powers : Array[Array[Double]], bin : Int, weights : Array[Double
 /// Work in discrete (two-sided, per cycle/sample) units until the very end.
 /// Dividing by the smallest denominator among positive lambda avoids forming
 /// tiny squared adaptive weights when a bin lies in a deep spectral trough.
-fn spec_adapt(ratios : Array[Double], weights : Array[Double], s : Double, variance : Double) -> Unit {
+fn spec_adapt(
+  ratios : Array[Double],
+  weights : Array[Double],
+  s : Double,
+  variance : Double,
+) -> Unit {
   let mut min_den = 1.7976931348623157e308
   let mut perfect = false
   for r in ratios {
@@ -210,12 +226,46 @@ fn spec_adapt(ratios : Array[Double], weights : Array[Double], s : Double, varia
     } else if perfect {
       // Limiting weights at a zero bin. At zero signal power all eigenspectra
       // vanish and the nominal concentration weights define a finite DOF.
-      if variance == 0.0 || den == 0.0 { r } else { 0.0 }
+      if variance == 0.0 || den == 0.0 {
+        r
+      } else {
+        0.0
+      }
     } else {
       let q = min_den / den
       r * q * q
     }
   }
+}
+
+///|
+fn spec_validate_grid(
+  n : Int32,
+  nfft : Int32,
+  fs : Double,
+) -> Unit raise MTError {
+  guard n >= 2 && n <= nfft && nfft <= 65536 && (nfft & (nfft - 1)) == 0 else {
+    raise Invalid("nfft must be a power of two in [n,65536], n >= 2")
+  }
+  guard spec_finite(fs) && fs > 0.0 && fs / nfft.to_double() > 0.0 else {
+    raise Invalid(
+      "sample rate must be finite and support the requested frequency grid",
+    )
+  }
+}
+
+///|
+fn spec_transform(
+  u : Array[Double],
+  h : Array[Double],
+  re : Array[Double],
+  im : Array[Double],
+) -> Unit {
+  for i in 0..<re.length() {
+    re[i] = if i < u.length() { u[i] * h[i] } else { 0.0 }
+    im[i] = 0.0
+  }
+  fft_inplace(re, im, false)
 }
 
 ///|
@@ -230,20 +280,19 @@ pub fn estimate(
   samples : Array[Double],
   fs : Double,
   tapers : Tapers,
-  nfft : Int,
+  nfft : Int32,
   weighting : Weighting,
-  demean? : Bool = true,
-  max_iter? : Int = 100,
-  tolerance? : Double = 1.0e-8,
+  demean~ : Bool = true,
+  max_iter~ : Int32 = 100,
+  tolerance~ : Double = 1.0e-8,
 ) -> Spectrum raise MTError {
   let n = samples.length()
-  guard n >= 2 && n <= nfft && nfft <= 65536 && (nfft & (nfft - 1)) == 0 else {
-    raise Invalid("nfft must be a power of two in [n,65536], n >= 2")
-  }
-  guard spec_finite(fs) && fs > 0.0 && fs / nfft.to_double() > 0.0 else {
-    raise Invalid("sample rate must be finite and support the requested frequency grid")
-  }
-  guard max_iter > 0 && max_iter <= 1000 && spec_finite(tolerance) && tolerance > 0.0 && tolerance < 1.0 else {
+  spec_validate_grid(n, nfft, fs)
+  guard max_iter > 0 &&
+    max_iter <= 1000 &&
+    spec_finite(tolerance) &&
+    tolerance > 0.0 &&
+    tolerance < 1.0 else {
     raise Invalid("need max_iter in 1..1000 and tolerance in (0,1)")
   }
   spec_validate_tapers(tapers, n)
@@ -254,27 +303,35 @@ pub fn estimate(
   let re = Array::make(nfft, 0.0)
   let im = Array::make(nfft, 0.0)
   for a in 0..<k {
-    for i in 0..<nfft {
-      re[i] = if i < n { u[i] * tapers.vectors[a][i] } else { 0.0 }
-      im[i] = 0.0
-    }
-    fft_inplace(re, im, false)
+    spec_transform(u, tapers.vectors[a], re, im)
     powers.push(Array::makei(bins, b => re[b] * re[b] + im[b] * im[b]))
   }
-  let frequencies = Array::makei(bins, b => (b.to_double() / nfft.to_double()) * fs)
+  let frequencies = Array::makei(bins, b => {
+    b.to_double() / nfft.to_double() * fs
+  })
   let density = Array::make(bins, 0.0)
   let dof = Array::make(bins, 0.0)
-  let weights = Array::makei(k, a => if weighting is Equal { 1.0 } else { tapers.ratios[a] })
+  let weights = Array::makei(k, a => {
+    if weighting is Equal {
+      1.0
+    } else {
+      tapers.ratios[a]
+    }
+  })
   let fs_exp = spec_exponent(fs)
   let fs_mantissa = @math.scalbn(fs, -fs_exp)
   let mut iterations = 0
   let mut converged = true
   for b in 0..<bins {
     let (p, effective) = if weighting is Adaptive {
-      let mut old = if k > 1 { (powers[0][b] + powers[1][b]) * 0.5 } else { powers[0][b] }
+      let mut old = if k > 1 {
+        (powers[0][b] + powers[1][b]) * 0.5
+      } else {
+        powers[0][b]
+      }
       let mut eff = 0.0
       let mut settled = false
-      for i in 1..=max_iter {
+      for i in 1..<=max_iter {
         spec_adapt(tapers.ratios, weights, old, variance)
         let (next, e) = spec_combine(powers, b, weights)
         eff = e
@@ -282,7 +339,9 @@ pub fn estimate(
         settled = (next - old).abs() <= tolerance * next.max(old)
         old = next
         iterations = iterations.max(i)
-        if settled { break }
+        if settled {
+          break
+        }
       }
       converged = converged && settled
       (old, eff)
@@ -298,5 +357,5 @@ pub fn estimate(
     }
     dof[b] = side * effective
   }
-  { frequencies, density, dof, iterations, converged }
+  { frequencies, density, dof, iterations, converged, }
 }
