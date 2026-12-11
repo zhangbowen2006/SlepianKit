@@ -1,0 +1,15 @@
+import {
+  "local/slepiankit" @mt,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "configure", "put", "calculate", "bin_value", "window_value", "ratio", "status",
+      ],
+    },
+  },
+)
