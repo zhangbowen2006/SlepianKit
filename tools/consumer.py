@@ -261,6 +261,8 @@ def main():
             library = work / "library"
             stage = "extract"
             names = extract(archive, library)
+            if "moon.mod" not in names:
+                raise ValueError("module archive is missing moon.mod; use a source directory outside ignored build trees")
             manifest = (library/"moon.mod").read_text(encoding="utf-8")
             name = re.search(r'^name\s*=\s*"([^"]+)"',manifest,re.M)[1]
             version = re.search(r'^version\s*=\s*"([^"]+)"',manifest,re.M)[1]

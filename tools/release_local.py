@@ -30,6 +30,8 @@ def digest(path):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--output", type=Path, required=True, help="new or empty release directory")
+    cli.add_argument("--scratch-parent", type=Path, default=ROOT.parent,
+                     help="writable directory outside ignored build trees for the temporary clean source")
     cli.add_argument("--browser", action="store_true", help="also run both local Chromium workflows")
     cli.add_argument("--large-wave", action="store_true", help="also exercise sparse files larger than 4 GiB")
     opts = cli.parse_args()
@@ -40,11 +42,11 @@ def main():
         cli.error("commit the intended changes before verifying a source snapshot")
     head = git("rev-parse", "HEAD").decode().strip()
     source = git("archive", "--format=zip", head)
-    build = ROOT / "_build"
-    build.mkdir(exist_ok=True)
     env = dict(os.environ, PYTHONUTF8="1")
     env.pop("PYTHONOPTIMIZE", None)
-    with tempfile.TemporaryDirectory(prefix="release-", dir=build) as scratch:
+    # moon package honors ancestor ignores. A clean source placed underneath
+    # the checkout's ignored _build directory can produce an empty archive.
+    with tempfile.TemporaryDirectory(prefix="slepian-release-", dir=opts.scratch_parent) as scratch:
         tmp = Path(scratch)
         # A space in the path also exercises quoted workspace paths on Windows.
         repo = tmp / "clean source"
