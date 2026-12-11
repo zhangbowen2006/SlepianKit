@@ -18,3 +18,9 @@
 - 本库依据数学描述独立实现，没有逐文件翻译 SciPy、MNE 或 LAPACK。Python 检验调用安装好的 [SciPy（BSD-3-Clause）](https://github.com/scipy/scipy/blob/main/LICENSE.txt) 与 [NumPy（BSD-3-Clause）](https://github.com/numpy/numpy/blob/main/LICENSE.txt)。交付物不附带它们的源码或二进制。自适应参考值由仓内 NumPy 公式实现提供，与 SciPy 独立产生的窗和逐窗功率结合。不能表述为 SciPy 提供同名自适应 API。
 - 源代码、开发脚本、测试与文档由 AI 辅助开发。合成测试信号由本项目按公开参数、固定种子或公式生成。参考数值可由附带程序重算。文件 `pkg.generated.mbti` 由 MoonBit 生成。离线工作台含 MoonBit 工具链编译产物，标准库相关许可说明见 [随附工具链声明](../THIRD_PARTY.md)。
 - NOAA/NOS/CO-OPS 水位数据的来源、署名、日期范围、质量检查、转换方式及复用条件见 [实测案例](noaa.md)。MIT 源码许可不改变第三方数据权利。
+
+## 0.2.0 新增工作的出处
+
+短时傅里叶、窗的能量归一化、CZT 频带采样、多相抽取与插值均为已有方法。本版将这些方法用于同一个采样时钟和单位约定。参考接口有 SciPy 的 [ShortTimeFFT](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.ShortTimeFFT.html)、[ZoomFFT](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.ZoomFFT.html)、[resample_poly](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.resample_poly.html) 与 [Lomb–Scargle](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lombscargle.html)。MoonBit 实现和独立验证程序分开存放。加权多谐波和线性基线的扩展由 NumPy 最小二乘另外复核。
+
+WAVE 与 BWF 的格式依据、文件支持边界及上游测试文件来源见[录音包说明](../recording/README.md)。多窗谱推断的假设、参考实现以及多重检验方法见[推断说明](../inference/README.md)。阵列部分的共轭方向、矩阵正则项和求解条件见[多通道说明](../multichannel/README.md)。这些都是本版可移植部署和复验工作的组成部分，并非本项目首创的算法。

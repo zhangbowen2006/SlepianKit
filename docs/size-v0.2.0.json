@@ -1,0 +1,177 @@
+{
+  "files": 32,
+  "physical_sloc": 7514,
+  "without_delimiter_only_lines": 6039,
+  "by_package": {
+    "analysisio": [
+      325,
+      260
+    ],
+    "bridge": [
+      176,
+      148
+    ],
+    "core": [
+      791,
+      637
+    ],
+    "inference": [
+      1216,
+      981
+    ],
+    "irregular": [
+      703,
+      563
+    ],
+    "multichannel": [
+      1338,
+      1062
+    ],
+    "recording": [
+      1713,
+      1390
+    ],
+    "resample": [
+      282,
+      225
+    ],
+    "timefreq": [
+      646,
+      515
+    ],
+    "transform": [
+      324,
+      258
+    ]
+  },
+  "by_file": {
+    "analysisio/request.mbt": [
+      325,
+      260
+    ],
+    "bridge/main.mbt": [
+      176,
+      148
+    ],
+    "cross.mbt": [
+      86,
+      72
+    ],
+    "dpss.mbt": [
+      225,
+      173
+    ],
+    "eigencoefficients.mbt": [
+      98,
+      80
+    ],
+    "errors.mbt": [
+      4,
+      3
+    ],
+    "inference/distributions.mbt": [
+      271,
+      215
+    ],
+    "inference/harmonics.mbt": [
+      419,
+      345
+    ],
+    "inference/jackknife.mbt": [
+      263,
+      208
+    ],
+    "inference/lines.mbt": [
+      263,
+      213
+    ],
+    "irregular/clock.mbt": [
+      284,
+      228
+    ],
+    "irregular/harmonics.mbt": [
+      419,
+      335
+    ],
+    "multichannel/array.mbt": [
+      207,
+      172
+    ],
+    "multichannel/complex.mbt": [
+      106,
+      78
+    ],
+    "multichannel/conditional.mbt": [
+      220,
+      174
+    ],
+    "multichannel/estimate.mbt": [
+      241,
+      191
+    ],
+    "multichannel/frames.mbt": [
+      136,
+      101
+    ],
+    "multichannel/matrix.mbt": [
+      190,
+      152
+    ],
+    "multichannel/modal.mbt": [
+      238,
+      194
+    ],
+    "recording/analysis/capture.mbt": [
+      225,
+      187
+    ],
+    "recording/export.mbt": [
+      193,
+      162
+    ],
+    "recording/index.mbt": [
+      252,
+      196
+    ],
+    "recording/metadata.mbt": [
+      287,
+      224
+    ],
+    "recording/samples.mbt": [
+      291,
+      242
+    ],
+    "recording/types.mbt": [
+      218,
+      173
+    ],
+    "recording/writer.mbt": [
+      247,
+      206
+    ],
+    "resample/rational.mbt": [
+      282,
+      225
+    ],
+    "spectrum.mbt": [
+      259,
+      208
+    ],
+    "stream.mbt": [
+      119,
+      101
+    ],
+    "timefreq/stft.mbt": [
+      373,
+      295
+    ],
+    "timefreq/welch.mbt": [
+      273,
+      220
+    ],
+    "transform/fft.mbt": [
+      324,
+      258
+    ]
+  }
+}

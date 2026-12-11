@@ -1,0 +1,15 @@
+import {
+  "moonbitlang/core/json",
+  "local/slepiankit" @mt,
+  "local/slepiankit/inference" @inf,
+  "local/slepiankit/irregular" @ir,
+  "local/slepiankit/multichannel" @mc,
+  "local/slepiankit/timefreq" @st,
+  "local/slepiankit/resample" @rs,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "exports": [ "analyze" ], "format": "esm" } },
+)

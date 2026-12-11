@@ -1,0 +1,50 @@
+{
+  "file": "web/lab.html",
+  "sha256": "cf1c92c79d7aeb6ce2de4b0b0d8da9c2c925138717e1825812e69efb36223f31",
+  "bytes": 1246423,
+  "browser": "Chrome/158.0.8127.109",
+  "scheme": "file",
+  "browser_offline": true,
+  "http_requests": [],
+  "page_errors": [],
+  "embedded_licenses": 3,
+  "mobile_width_px": 390,
+  "noaa_psd_top_local_frequencies_cpd": [
+    1.00781,
+    1.07813,
+    0.9375,
+    0.867188,
+    1.875
+  ],
+  "noaa_omitted": 22,
+  "noaa_retained": 362,
+  "noaa_irregular_peak_cpd": 1.9425,
+  "noaa_irregular_top_local_frequencies_cpd": [
+    1.9425,
+    0.9975,
+    1.8525,
+    1.155,
+    1.0875
+  ],
+  "calibration_holm_rows_frequency_amplitude_phase_adjusted_p": [
+    [
+      32.0,
+      0.800169,
+      -1.27159,
+      5.077e-19
+    ],
+    [
+      70.0,
+      0.350422,
+      0.0007028,
+      4.651e-17
+    ]
+  ],
+  "wave_stereo_pcm16_sample_rate_hz": 2048,
+  "wave_channel1_first_512_has_line_hz": 96,
+  "wave_channel2_first_512_has_line_hz": 160,
+  "wave_channel2_final_512_has_line_hz": 320,
+  "invalid_wav_error": "WAV 读取失败 · missing RIFF/RIFX/RF64/BW64 signature",
+  "invalid_channel_rejected": true,
+  "silent_wave_psd_and_irregular_without_peak": true
+}

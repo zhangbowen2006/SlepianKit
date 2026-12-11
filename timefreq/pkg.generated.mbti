@@ -1,0 +1,95 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/timefreq"
+
+import {
+  "local/slepiankit/transform",
+}
+
+// Values
+pub fn plan(Window, Int32, Int32, Int32, Double, periodic? : Bool) -> Plan raise FrameError
+
+pub fn window(Window, Int32, periodic? : Bool) -> Array[Double] raise FrameError
+
+// Errors
+pub(all) suberror FrameError {
+  InvalidFrame(String)
+  FrameNumerical(String)
+}
+
+// Types and methods
+pub(all) enum Average {
+  Mean
+  Median
+}
+
+pub(all) enum Detrend {
+  NoDetrend
+  Constant
+  Linear
+}
+
+pub(all) enum Padding {
+  Drop
+  Zeros
+  Reflect
+}
+
+pub struct Plan {
+  // private fields
+}
+pub fn Plan::analyze(Self, Array[Double], Padding) -> Array[Slice] raise FrameError
+pub fn Plan::apply_gains(Self, Slice, Array[Double]) -> Slice raise FrameError
+pub fn Plan::density(Self, Slice) -> Array[Double] raise FrameError
+pub fn Plan::frame(Self, Array[Double], Int32, Padding) -> Slice raise FrameError
+pub fn Plan::frequencies(Self) -> Array[Double]
+pub fn Plan::instantaneous_hz(Self, Slice, Slice, min_magnitude? : Double) -> Array[Double?] raise FrameError
+pub fn Plan::ridge(Self, Array[Slice], Double, Double, Int32, Double) -> Ridge raise FrameError
+pub fn Plan::starts(Self, Int32, Padding) -> Array[Int32] raise FrameError
+pub fn Plan::synthesize(Self, Array[Slice], Int32) -> Array[Double] raise FrameError
+pub fn Plan::welch(Self, Array[Double], average? : Average, detrend? : Detrend) -> WelchResult raise FrameError
+pub fn Plan::window_stats(Self) -> WindowStats
+
+pub(all) struct Ridge {
+  bins : Array[Int32]
+  frequencies : Array[Double]
+  densities : Array[Double]
+  starts : Array[Int32]
+}
+
+pub(all) struct Slice {
+  start : Int32
+  coeff : @transform.ComplexBins
+}
+
+pub(all) struct WelchResult {
+  frequencies : Array[Double]
+  density : Array[Double]
+  segments : Int32
+  discarded_tail : Int32
+  independent_equivalents : Double
+}
+
+pub(all) enum Window {
+  Rectangular
+  Hann
+  Hamming
+  Blackman
+  BlackmanHarris
+  FlatTop
+  Tukey(Double)
+  Kaiser(Double)
+  Custom(Array[Double])
+}
+
+pub(all) struct WindowStats {
+  energy : Double
+  coherent_gain : Double
+  enbw_hz : Double?
+  overlap_energy_min : Double
+  overlap_energy_max : Double
+  invertible : Bool
+}
+
+// Type aliases
+
+// Traits

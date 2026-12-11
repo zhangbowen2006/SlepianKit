@@ -1,0 +1,4 @@
+import {
+  "local/slepiankit" @mt,
+  "moonbitlang/core/math",
+}

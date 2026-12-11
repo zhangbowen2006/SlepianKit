@@ -1,0 +1,81 @@
+{
+  "pass": true,
+  "target": "wasm",
+  "implementation": "SciPy csd/dpss; NumPy eigh/solve",
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "seed": 20261213,
+  "cases": 4,
+  "nfft": [
+    64,
+    63,
+    53,
+    128
+  ],
+  "frequency_bins": 157,
+  "channels": 4,
+  "absolute_tolerance": 2e-09,
+  "relative_tolerance": 2e-08,
+  "fields": {
+    "csd": {
+      "compared": 5024,
+      "max_abs": 2.0816681711721685e-16
+    },
+    "h1": {
+      "compared": 314,
+      "max_abs": 1.4432899320127035e-15
+    },
+    "h2": {
+      "compared": 314,
+      "max_abs": 2.192690473634684e-15
+    },
+    "coherence": {
+      "compared": 157,
+      "max_abs": 1.4432899320127035e-15
+    },
+    "partial": {
+      "compared": 157,
+      "max_abs": 7.549516567451064e-15
+    },
+    "residual": {
+      "compared": 314,
+      "max_abs": 1.1102230246251565e-16
+    },
+    "regression": {
+      "compared": 942,
+      "max_abs": 9.769962616701378e-15
+    },
+    "multiple": {
+      "compared": 157,
+      "max_abs": 1.2212453270876722e-15
+    },
+    "eigenvalues": {
+      "compared": 628,
+      "max_abs": 3.191891195797325e-16
+    },
+    "shapes": {
+      "compared": 5024,
+      "max_abs": 1.1457501614131615e-12
+    },
+    "calibrated": {
+      "compared": 1256,
+      "max_abs": 9.020562075079397e-17
+    },
+    "weights": {
+      "compared": 1256,
+      "max_abs": 2.353672812205332e-14
+    },
+    "mvdr": {
+      "compared": 314,
+      "max_abs": 6.158268339717665e-17
+    },
+    "beam": {
+      "compared": 157,
+      "max_abs": 6.938893903907228e-17
+    },
+    "band": {
+      "compared": 128,
+      "max_abs": 2.886579864025407e-15
+    }
+  }
+}

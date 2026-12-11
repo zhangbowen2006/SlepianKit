@@ -6,6 +6,8 @@ pub fn cross_spectrum(Array[Double], Array[Double], Double, Tapers, Int32, demea
 
 pub fn dpss(Int32, Double, Int32) -> Tapers raise MTError
 
+pub fn eigencoefficients(Array[Double], Double, Tapers, Int32, demean? : Bool) -> EigenCoefficients raise MTError
+
 pub fn estimate(Array[Double], Double, Tapers, Int32, Weighting, demean? : Bool, max_iter? : Int32, tolerance? : Double) -> Spectrum raise MTError
 
 pub fn monitor(Int32, Int32, Double, Double, Int32, Int32, Weighting, demean? : Bool) -> Monitor raise MTError
@@ -25,6 +27,27 @@ pub(all) struct CrossSpectrum {
   imag : Array[Double]
   coherence : Array[Double?]
 }
+
+pub struct EigenCoefficients {
+  plan : EigenPlan
+  scale_exponent : Int32
+  demeaned : Bool
+  // private fields
+}
+pub fn EigenCoefficients::bin(Self, Int32) -> (Array[Double], Array[Double]) raise MTError
+
+pub struct EigenPlan {
+  n : Int32
+  nfft : Int32
+  fs : Double
+  count : Int32
+  // private fields
+}
+pub fn EigenPlan::gains(Self) -> Array[Double]
+pub fn EigenPlan::new(Tapers, Double, Int32) -> Self raise MTError
+pub fn EigenPlan::ratios(Self) -> Array[Double]
+pub fn EigenPlan::same_basis(Self, Self) -> Bool
+pub fn EigenPlan::transform(Self, Array[Double], demean? : Bool) -> EigenCoefficients raise MTError
 
 pub(all) struct Frame {
   start : Int64

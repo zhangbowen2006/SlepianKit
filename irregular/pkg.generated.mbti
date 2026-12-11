@@ -1,0 +1,93 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/irregular"
+
+// Values
+pub fn align_clocks(Array[Array[Double]], Double, Double, Double, Double) -> Alignment raise PeriodError
+
+pub fn audit_clock(Array[Double], Double, Double, Double) -> ClockReport raise PeriodError
+
+pub fn series(Array[Double], Array[Double], weights? : Array[Double]?) -> Series raise PeriodError
+
+// Errors
+pub(all) suberror PeriodError {
+  BadSeries(String)
+  Degenerate(String)
+  SearchLimit(String)
+}
+
+// Types and methods
+pub(all) struct Alignment {
+  runs : Array[JointRun]
+  matched : Int32
+  skew_rejected : Int32
+  max_matched_skew : Double
+  channel_unmatched : Array[Int32]
+}
+pub fn Alignment::extract(Self, Array[Array[Double]], Int32) -> Array[Array[Double]] raise PeriodError
+
+pub(all) enum Baseline {
+  Zero
+  Offset
+  Drift
+}
+
+pub(all) struct ClockReport {
+  epoch : Double
+  rate : Double
+  ticks : Array[Int64]
+  residual_seconds : Array[Double]
+  accepted : Array[Bool]
+  runs : Array[ClockRun]
+  missing_ticks : Int64
+  rejected : Int32
+  rms_jitter_seconds : Double
+  max_jitter_seconds : Double
+  drift_ppm : Double?
+}
+
+pub(all) struct ClockRun {
+  first_row : Int32
+  stop_row : Int32
+  first_tick : Int64
+  stop_tick : Int64
+}
+
+pub(all) struct Fit {
+  frequency : Double
+  epoch : Double
+  intercept : Double
+  slope : Double
+  cosine : Array[Double]
+  sine : Array[Double]
+  rss : Double
+  residual_dof : Int32
+  pivot_ratio : Double
+}
+pub fn Fit::predict(Self, Double) -> Double raise PeriodError
+
+pub(all) struct JointRun {
+  first_tick : Int64
+  length : Int32
+  starts : Array[Int32]
+}
+
+pub(all) struct Periodogram {
+  frequencies : Array[Double]
+  power : Array[Double?]
+  null_rss : Double
+  best_bin : Int32?
+}
+
+pub struct Series {
+  // private fields
+}
+pub fn Series::count(Self) -> Int32
+pub fn Series::epoch(Self) -> Double
+pub fn Series::fit(Self, Double, harmonics? : Int32, baseline? : Baseline, tolerance? : Double) -> Fit raise PeriodError
+pub fn Series::sampling_window(Self, Array[Double]) -> Array[Double] raise PeriodError
+pub fn Series::scan(Self, Array[Double], harmonics? : Int32, baseline? : Baseline, tolerance? : Double) -> Periodogram raise PeriodError
+pub fn Series::span(Self) -> Double
+
+// Type aliases
+
+// Traits

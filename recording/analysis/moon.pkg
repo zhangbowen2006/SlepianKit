@@ -1,0 +1,4 @@
+import {
+  "local/slepiankit" @mt,
+  "local/slepiankit/recording" @rec,
+}

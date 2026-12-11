@@ -1,6 +1,18 @@
-# SlepianKit · 多窗功率谱估计
+# SlepianKit · MoonBit 离线频谱分析库
 
-给 MoonBit 程序一段等间隔实数采样，返回每个频率的功率谱密度。可以读取单帧、连续重叠帧，或比较同步的两路信号。适合需要离线工作的浏览器、已有的 MoonBit 采集程序，以及希望把 Python 参考分析搬到 Wasm 的开发者。数值核心只依赖 MoonBit 标准库。当前为本地 0.1.0 版。
+一段录音出现了两个峰，两路传感器是否同时测到了同一成分？一段潮位记录缺了几小时，还能直接分析哪些周期？SlepianKit 0.2.0 服务需要在 MoonBit 程序或离线浏览器中回答这类问题的开发者。库能从本地 WAVE 按区间读取多声道样本，根据采样时钟选择算法，返回有单位的功率密度、相干度或经过多重检验校正的谱线。数值核心只依赖 MoonBit 标准库。
+
+**直接试用。** 本地发行包内的 `web/lab.html` 可双击打开。选用实测潮位，分别运行完整记录与缺测分析，也可载入自己的未压缩 WAV 并选声道和时间范围。所有运算在浏览器内完成。使用源码时先运行 `python tools/build_lab.py` 生成页面。该实验台内嵌 MoonBit 编译出的 JavaScript，另一个单通道工作台 `web/viewer.html` 使用 WebAssembly。
+
+| 任务 | 实现 | 可复核的结果 |
+|---|---|---|
+| 从现场录音截取、校准并分析两路信号 | [WAVE 读写与频谱分析](recording/README.md)，支持 RIFF、RIFX、RF64 和 BW64 的未压缩样本 | [与 SciPy 录音样本及 CSD 的对照](docs/recording-results.json) |
+| 区分持续窄带谱线和宽峰，量化估计误差 | [多窗推断](inference/README.md)，支持 Thomson F 检验、Holm 校正、留一窗区间及谐波联合拟合 | [NOAA 实测与独立统计对照](docs/inference-results.json) |
+| 评估两路信号的相关性是否受第三路共同输入影响 | [多通道谱矩阵](multichannel/README.md)，支持频带积分、条件相干、传递函数和模态分解 | [矩阵、相位和特征值的逐项对照](docs/multichannel-results.json) |
+| 对不规则时间戳估计周期，或按可对齐的连续段比较多个时钟 | [时间序列与时钟接口](irregular/pkg.generated.mbti)，支持浮动基线、线性漂移和加权拟合 | [缺测潮位及独立算法对照](docs/signal-results.json)、[跨包实测](docs/integration-results.json) |
+| 跟踪随时间移动的谱峰，或在改变采样率前抑制混叠 | [STFT、逆变换和 Welch](timefreq/pkg.generated.mbti)、[多相重采样](resample/pkg.generated.mbti)、[任意长度 FFT](transform/pkg.generated.mbti) | [与 NumPy 和 SciPy 的逐点对照](docs/signal-results.json) |
+
+[操作指南](docs/OPERATIONS.md)包含命令行输入、单位和可重放示例。[验收记录](docs/ACCEPTANCE.md)区分已验证的部署环境与尚未验证的部分。[规模统计](docs/CODE-SIZE.md)给出初版和新版的同口径结果。
 
 ## 五分钟跑起来
 
@@ -18,7 +30,7 @@ moon run cmd/paired
 
 ## 在自己的程序中调用
 
-先将本库和应用放入同一个 MoonBit 工作区，在应用的模块依赖中声明 `local/slepiankit@0.1.0`，并在调用端的 `moon.pkg` 中导入 `"local/slepiankit" @mt`。运行 `python tools/consumer.py` 可看到一个独立模块对本库打包产物的消费验证。当前没有可供下载的 Mooncakes 正式版本。
+先将本库和应用放入同一个 MoonBit 工作区，在应用的模块依赖中声明 `local/slepiankit@0.2.0`，并在调用端的 `moon.pkg` 中导入 `"local/slepiankit" @mt`。运行 `python tools/consumer.py` 可看到一个独立模块对本库打包产物的消费验证。当前没有可供下载的 Mooncakes 正式版本。
 
 ```moonbit
 let windows = @mt.dpss(8, 1.5, 2)
@@ -68,6 +80,6 @@ python tools/verify.py
 
 ## 使用边界
 
-单通道 DPSS 支持 2–8192 点，最多 32 个窗，FFT 长度须为不小于窗长的 2 的幂且最多 65536。信号必须为均匀采样的有限实数。库不推断采样率、不填充断点、不重采样。流式监测在一帧完整后执行计算，有工作缓冲区分配，没有硬实时保证。频率分辨能力受观测时长及窗带宽限制，增加零填充只能加密显示网格。本版不提供不规则时序分析、分潮拟合或自动设备诊断。
+原始单通道多窗入口支持 2–8192 点、最多 32 个窗，FFT 长度须为不小于窗长的 2 的幂且最多 65536。该入口要求有限、等间隔的采样。其他入口各有自己的约束，例如 Welch 支持奇数 FFT 长度。对非等间隔的观测，使用实际时间戳拟合。多时钟对齐只取满足容差的共有采样，重采样需显式调用。流式处理按完整帧计算，会分配工作缓冲区，未验证硬实时性。补零不能提高观测时长所决定的频率分辨能力。频带内的相关性不代表因果，短记录也不足以识别所有相邻分潮。
 
 源代码采用 [MIT 许可证](LICENSE)。实测数据、数学依据及参考实现的出处见 [来源说明](docs/ORIGIN.md)。

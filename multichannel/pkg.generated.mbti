@@ -1,0 +1,142 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/multichannel"
+
+import {
+  "local/slepiankit",
+}
+
+// Values
+pub fn estimate(Array[Array[Double]], Double, @slepiankit.Tapers, Int32, demean? : Bool) -> SpectralMatrix raise MatrixError
+
+pub fn matrix_average() -> MatrixAverage
+
+pub fn modal_assurance(Array[Phasor], Array[Phasor]) -> Double raise MatrixError
+
+pub fn segmented(Array[Array[Double]], Double, @slepiankit.Tapers, Int32, Int32, valid? : Array[Bool]?, demean? : Bool) -> Segmented raise MatrixError
+
+pub fn steering(Double, Array[Double]) -> Array[Phasor] raise MatrixError
+
+// Errors
+pub(all) suberror MatrixError {
+  Invalid(String)
+  Singular(String)
+  Numerical(String)
+}
+
+// Types and methods
+pub(all) struct Beam {
+  weights : Array[Phasor]
+  modeled_power : Double
+  measured_power : Double
+  pivot_ratio : Double
+}
+
+pub(all) struct ConditionalPair {
+  residual_x : Double
+  residual_y : Double
+  normalized_cross : Phasor
+  coherence : Double?
+  phase_radians : Double?
+  pivot_ratio : Double
+}
+
+pub(all) struct DelayEstimate {
+  seconds : Double
+  intercept_radians : Double
+  rms_phase_residual : Double
+  first_bin : Int32
+  last_bin : Int32
+  bins_used : Int32
+}
+
+pub struct Hermitian {
+  // private fields
+}
+pub fn Hermitian::calibrate(Self, Array[Phasor]) -> Self raise MatrixError
+pub fn Hermitian::dimension(Self) -> Int32
+pub fn Hermitian::get(Self, Int32, Int32) -> Phasor raise MatrixError
+pub fn Hermitian::minimum_variance(Self, Array[Phasor], ridge? : Double, pivot_tol? : Double) -> Beam raise MatrixError
+pub fn Hermitian::modes(Self, Int32, tolerance? : Double, max_sweeps? : Int32) -> ModeSet raise MatrixError
+pub fn Hermitian::pair(Self, Int32, Int32) -> PairMeasurement raise MatrixError
+pub fn Hermitian::partial(Self, Int32, Int32, Array[Int32], ridge? : Double, pivot_tol? : Double) -> ConditionalPair raise MatrixError
+pub fn Hermitian::powers(Self) -> Array[Double]
+pub fn Hermitian::regress(Self, Int32, Array[Int32], ridge? : Double, pivot_tol? : Double) -> Regression raise MatrixError
+pub fn Hermitian::select(Self, Array[Int32]) -> Self raise MatrixError
+pub fn Hermitian::weighted_power(Self, Array[Phasor]) -> Double raise MatrixError
+
+pub struct MatrixAverage {
+  // private fields
+}
+pub fn MatrixAverage::clear(Self) -> Unit
+pub fn MatrixAverage::frames(Self) -> Int64
+pub fn MatrixAverage::push(Self, SpectralMatrix, weight? : Double) -> Unit raise MatrixError
+pub fn MatrixAverage::snapshot(Self) -> SpectralMatrix raise MatrixError
+pub fn MatrixAverage::sum_weights(Self) -> Double
+
+pub(all) struct ModeSet {
+  values : Array[Double]
+  shapes : Array[Array[Phasor]]
+  relative_residual : Double
+  sweeps : Int32
+}
+
+pub(all) struct PairMeasurement {
+  auto_x : Double
+  auto_y : Double
+  cross : Phasor
+  coherence : Double?
+  phase_radians : Double?
+  h1 : Phasor?
+  h2 : Phasor?
+}
+
+pub(all) struct Phasor {
+  real : Double
+  imag : Double
+}
+pub fn Phasor::amplitude(Self) -> Double
+pub fn Phasor::conjugate(Self) -> Self
+pub fn Phasor::phase(Self) -> Double?
+
+pub(all) struct Regression {
+  coefficients : Array[Phasor]
+  multiple_coherence : Double
+  residual_power : Double
+  pivot_ratio : Double
+  loading : Double
+}
+
+pub(all) struct Segmented {
+  spectrum : SpectralMatrix
+  starts : Array[Int32]
+  unused_tail : Int32
+}
+
+pub struct SpectralMatrix {
+  // private fields
+}
+pub fn SpectralMatrix::at(Self, Int32) -> Hermitian raise MatrixError
+pub fn SpectralMatrix::band(Self, Double, Double) -> Hermitian raise MatrixError
+pub fn SpectralMatrix::beam_power(Self, Int32, Array[Double]) -> Double raise MatrixError
+pub fn SpectralMatrix::bin_count(Self) -> Int32
+pub fn SpectralMatrix::channel_count(Self) -> Int32
+pub fn SpectralMatrix::delay(Self, Int32, Int32, Double, Double, min_coherence? : Double) -> DelayEstimate raise MatrixError
+pub fn SpectralMatrix::fft_length(Self) -> Int32
+pub fn SpectralMatrix::frequency(Self, Int32) -> Double raise MatrixError
+pub fn SpectralMatrix::pair(Self, Int32, Int32, Int32) -> PairMeasurement raise MatrixError
+pub fn SpectralMatrix::sample_rate(Self) -> Double
+pub fn SpectralMatrix::track_shape(Self, Array[Phasor], Int32, Int32, candidates? : Int32, min_mac? : Double) -> Array[TrackedMode] raise MatrixError
+pub fn SpectralMatrix::value(Self, Int32, Int32, Int32) -> Phasor raise MatrixError
+
+pub(all) struct TrackedMode {
+  bin : Int32
+  frequency : Double
+  mode_index : Int32
+  modal_power : Double
+  assurance : Double
+  shape : Array[Phasor]
+}
+
+// Type aliases
+
+// Traits

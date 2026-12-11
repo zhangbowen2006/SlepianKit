@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "checks": [
+    "selected WAVE channel and nonzero frame offset -> odd-length Welch matches SciPy",
+    "selected WAVE channels -> calibrated band conditional coherence",
+    "Holm-corrected harmonic line recovers injected 21 Hz",
+    "gapped sensor clocks -> explicit common run -> equal to manually aligned samples",
+    "out-of-file frame ranges, nonexistent aligned run and repeated time rejected"
+  ],
+  "welch_max_abs": 1.0061396160665481e-16,
+  "bins": 43
+}

@@ -20,63 +20,10 @@ pub(all) struct Spectrum {
 }
 
 ///|
-/// Radix-2 Cooley-Tukey transform in bit-reversed order, followed by
-/// increasingly long butterflies. Both work arrays have equal power-of-two
-/// length. The forward transform follows NumPy's negative-sign convention.
+/// Internal calls have already established equal power-of-two lengths.
 fn fft_inplace(re : Array[Double], im : Array[Double], inverse : Bool) -> Unit {
-  let n = re.length()
-  let mut j = 0
-  for i in 1..<n {
-    let mut bit = n / 2
-    while j >= bit && bit > 0 {
-      j = j - bit
-      bit = bit / 2
-    }
-    j = j + bit
-    if i < j {
-      let a = re[i]
-      re[i] = re[j]
-      re[j] = a
-      let b = im[i]
-      im[i] = im[j]
-      im[j] = b
-    }
-  }
-  let mut span = 2
-  while span <= n {
-    let half = span / 2
-    let angle = (if inverse { 2.0 } else { -2.0 }) * @math.PI / span.to_double()
-    let wr = @math.cos(angle)
-    let wi = @math.sin(angle)
-    let mut base = 0
-    while base < n {
-      let mut tr = 1.0
-      let mut ti = 0.0
-      for lane in 0..<half {
-        let left = base + lane
-        let right = left + half
-        let vr = tr * re[right] - ti * im[right]
-        let vi = tr * im[right] + ti * re[right]
-        let ur = re[left]
-        let ui = im[left]
-        re[left] = ur + vr
-        im[left] = ui + vi
-        re[right] = ur - vr
-        im[right] = ui - vi
-        let next_r = tr * wr - ti * wi
-        ti = tr * wi + ti * wr
-        tr = next_r
-      }
-      base = base + span
-    }
-    span = span * 2
-  }
-  if inverse {
-    let inv_n = 1.0 / n.to_double()
-    for i in 0..<n {
-      re[i] = re[i] * inv_n
-      im[i] = im[i] * inv_n
-    }
+  @tf.radix2(re, im, inverse) catch {
+    _ => abort("internal FFT shape")
   }
 }
 

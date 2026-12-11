@@ -1,0 +1,162 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/inference"
+
+import {
+  "local/slepiankit",
+}
+
+// Values
+pub fn adjust_pvalues(Array[Double], Correction) -> Array[Double] raise @slepiankit.MTError
+
+pub fn chi_square_interval(Double, Double, confidence? : Double) -> Limits raise @slepiankit.MTError
+
+pub fn chi_square_isf(Double, Double) -> Double raise @slepiankit.MTError
+
+pub fn chi_square_ppf(Double, Double) -> Double raise @slepiankit.MTError
+
+pub fn chi_square_sf(Double, Double) -> Double raise @slepiankit.MTError
+
+pub fn coherence_null_p(Double, Int32, real_bin? : Bool) -> Double raise @slepiankit.MTError
+
+pub fn density_intervals(@slepiankit.Spectrum, confidence? : Double) -> Array[Limits] raise @slepiankit.MTError
+
+pub fn fit_harmonics(Array[Double], Double, Array[Double], baseline? : Baseline) -> HarmonicFit raise @slepiankit.MTError
+
+pub fn jackknife_cross(@slepiankit.EigenCoefficients, @slepiankit.EigenCoefficients, confidence? : Double) -> CrossJackknife raise @slepiankit.MTError
+
+pub fn jackknife_psd(@slepiankit.EigenCoefficients, confidence? : Double) -> PowerUncertainty raise @slepiankit.MTError
+
+pub fn line_test(@slepiankit.EigenCoefficients) -> LineGrid raise @slepiankit.MTError
+
+pub fn refine_harmonics(Array[Double], Double, Array[SearchBand], baseline? : Baseline, max_passes? : Int32, grid_fraction? : Double) -> RefinedFit raise @slepiankit.MTError
+
+pub fn student_critical(Double, Double) -> Double raise @slepiankit.MTError
+
+pub fn student_two_sided_p(Double, Double) -> Double raise @slepiankit.MTError
+
+pub fn synthesize_lines(Array[SelectedLine], Double, Int32, Int32) -> Array[Double] raise @slepiankit.MTError
+
+// Errors
+
+// Types and methods
+pub(all) enum Baseline {
+  NoBaseline
+  Constant
+  Linear
+}
+
+pub(all) enum Correction {
+  Unadjusted
+  Bonferroni
+  Holm
+  BenjaminiHochberg
+  BenjaminiYekutieli
+}
+
+pub(all) struct CrossJackknife {
+  frequencies : Array[Double]
+  values : Array[PairUncertainty]
+  confidence : Double
+  taper_count : Int32
+}
+
+pub(all) struct Harmonic {
+  frequency : Double
+  cosine : Double
+  sine : Double
+  amplitude : Double
+  phase : Double
+  cosine_se : Double
+  sine_se : Double
+}
+
+pub(all) struct HarmonicFit {
+  fs : Double
+  n : Int32
+  baseline : Baseline
+  offset_at_midpoint : Double
+  slope_per_second : Double
+  harmonics : Array[Harmonic]
+  residual : Array[Double]
+  residual_rms : Double
+  residual_df : Int32
+  diagonal_ratio : Double
+}
+
+pub(all) struct Limits {
+  lower : Double
+  upper : Double
+}
+
+pub(all) struct LineBin {
+  bin : Int32
+  frequency : Double
+  coefficient_real : Double
+  coefficient_imag : Double
+  peak_amplitude : Double
+  phase : Double
+  statistic : Double
+  p_value : Double
+  numerator_df : Int32
+  denominator_df : Int32
+}
+
+pub struct LineGrid {
+  nfft : Int32
+  fs : Double
+  // private fields
+}
+pub fn LineGrid::at(Self, Int32) -> LineBin? raise @slepiankit.MTError
+pub fn LineGrid::select_lines(Self, Double, Double, alpha? : Double, correction? : Correction) -> Array[SelectedLine] raise @slepiankit.MTError
+
+pub(all) struct PairUncertainty {
+  coherence : Double?
+  null_p : Double?
+  coherence_interval : Limits?
+  phase_interval : PhaseLimits?
+}
+
+pub(all) struct PhaseLimits {
+  center : Double
+  half_width : Double
+  std_error : Double
+}
+
+pub(all) struct PowerJackknife {
+  density : Double
+  std_error_log : Double
+  log_bias : Double
+  interval : Limits
+}
+
+pub(all) struct PowerUncertainty {
+  frequencies : Array[Double]
+  values : Array[PowerJackknife?]
+  confidence : Double
+  taper_count : Int32
+}
+
+pub(all) struct RefinedFit {
+  fit : HarmonicFit
+  initial_rms : Double
+  evaluations : Int32
+  passes : Int32
+  converged : Bool
+}
+
+pub(all) struct SearchBand {
+  lower : Double
+  initial : Double
+  upper : Double
+}
+
+pub(all) struct SelectedLine {
+  peak : LineBin
+  adjusted_p : Double
+  first_bin : Int32
+  last_bin : Int32
+}
+
+// Type aliases
+
+// Traits

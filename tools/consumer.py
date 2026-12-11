@@ -16,6 +16,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 CONSUMER = "checks/slepian_consumer"
+PACKAGES = {
+    "": "mt", "transform": "ft", "timefreq": "tf", "resample": "rs",
+    "irregular": "ir", "inference": "inf", "multichannel": "mc",
+    "recording": "rec", "recording/analysis": "ra", "analysisio": "io",
+}
 SMOKE = """
 ///|
 test "public bank returns ordered unit-energy tapers" {
@@ -81,6 +86,111 @@ test "invalid public parameters throw the documented error" {
 }
 """
 
+EXTENDED = r'''
+///|
+test "real Fourier plan round trips an odd number of samples" {
+  let data = [0.125, -0.5, 0.25, 1.0, 0.0, 0.75, -0.25]
+  let plan = @ft.plan(data.length())
+  let spectrum = plan.real_forward(data)
+  assert_eq(spectrum.real.length(), 4)
+  assert_true((spectrum.real[0] - 1.375).abs() < 1.0e-12)
+  let x = plan.real_inverse(spectrum)
+  for i in 0..<data.length() { assert_true((x[i] - data[i]).abs() < 1.0e-12) }
+}
+
+///|
+test "Welch power integrates to the mean square of a Nyquist tone" {
+  let p = @tf.plan(Rectangular, 8, 4, 8, 16.0)
+  let data = Array::makei(16, i => if i % 2 == 0 { 0.5 } else { -0.5 })
+  let w = p.welch(data, detrend=NoDetrend)
+  assert_eq(w.segments, 3)
+  assert_eq(w.frequencies[4], 8.0)
+  let df = w.frequencies[1] - w.frequencies[0]
+  assert_true((w.density[4] * df - 0.25).abs() < 1.0e-12)
+}
+
+///|
+test "rational converter streaming output matches batch including its tail" {
+  let c = @rs.design(3, 2, lobes=3)
+  let x = Array::makei(20, i => (i - 10).to_double() / 16.0)
+  let batch = c.apply(x)
+  let stream = c.stream()
+  let first = stream.push(x)
+  let tail = stream.flush()
+  assert_eq(tail.first_output, first.values.length().to_int64())
+  assert_eq(c.output_length(20), 30)
+  let result = first.values + tail.values
+  assert_eq(result.length(), batch.length())
+  for i in 0..<result.length() { assert_true((result[i] - batch[i]).abs() < 1.0e-12) }
+}
+
+///|
+test "fit and predict a sampled harmonic with gaps" {
+  let ticks = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14, 16, 18]
+  let times = ticks.map(i => i.to_double())
+  let y = ticks.map(i => match i % 4 { 0 => 3.0; 2 => -1.0; _ => 1.0 })
+  let s = @ir.series(times, y)
+  let pg = s.scan([0.12, 0.25, 0.36])
+  assert_true(pg.best_bin is Some(1))
+  let fit = s.fit(0.25)
+  assert_true((fit.predict(20.0) - 3.0).abs() < 1.0e-12)
+}
+
+///|
+test "root eigencoefficients can be consumed by jackknife inference" {
+  let data = [0.25, -0.5, 0.0, 1.0, -0.375, 0.125, 0.75, -1.0]
+  let bank = @mt.dpss(8, 2.0, 3)
+  let coeff = @mt.eigencoefficients(data, 64.0, bank, 16)
+  let result = @inf.jackknife_psd(coeff)
+  assert_eq(result.taper_count, 3)
+  assert_eq(result.frequencies[8], 32.0)
+  guard result.values[2] is Some(v) else { fail("expected finite uncertainty") }
+  assert_true(v.interval.lower > 0.0 && v.interval.upper > v.interval.lower)
+}
+
+///|
+test "matrix estimate recovers relative channel power and coherence" {
+  let x = [0.25, -0.5, 0.0, 1.0, -0.375, 0.125, 0.75, -1.0]
+  let s = @mc.estimate([x, x.map(y => 2.0 * y)], 32.0, @mt.dpss(8, 2.0, 3), 8)
+  assert_eq(s.bin_count(), 5)
+  let p = s.pair(2, 0, 1)
+  guard p.coherence is Some(c) else { fail("missing pair coherence") }
+  assert_true((c - 1.0).abs() < 1.0e-12)
+  assert_true((p.auto_y / p.auto_x - 4.0).abs() < 1.0e-12)
+}
+
+///|
+test "RF64 capture can be written decoded and fed to a measurement plan" {
+  let data = [-1.0, -0.5, 0.0, 0.5, 0.0, -0.5, 0.25, 0.75]
+  let buffer = @buffer.Buffer()
+  let writer = @rec.begin_writer(1, 64, IntegerPCM, 24, 8, part => {
+    buffer.write_bytes(part)
+    true
+  }, container=Rf64)
+  writer.append([data])
+  assert_eq(writer.finish(), 0L)
+  let wave = @rec.open_wave(buffer.to_bytes())
+  assert_true(wave.read_channel(0, 0, 8) == data)
+  let result = @ra.capture_plan(wave, 8, 4, 2.0, 3, 8, Eigen).analyze(wave, 0, 0, 8)
+  assert_eq(result.complete_windows, 1)
+  assert_eq(result.frequency_hz[4], 32.0)
+  assert_true(result.mean_density[2] > 0.0)
+}
+
+///|
+test "JSON analysis accepts a clock request and returns structured input errors" {
+  let request =
+    #|{"operation":"clocks","time_axes":[[0,1,3],[0,1,2,3]],"epoch":0,"fs":1,"tolerance":0.01,"max_skew":0.01}
+  let reply = @io.analyze(request)
+  guard @json.parse(reply) is Object(ok) else { fail("missing result envelope") }
+  assert_true(ok.get("ok") is Some(True))
+  guard ok.get("result") is Some(Object(data)) else { fail("missing alignment") }
+  assert_true(data.get("matched") == Some(Json(3)))
+  guard @json.parse(@io.analyze("{}")) is Object(bad) else { fail("missing error envelope") }
+  assert_true(bad.get("ok") is Some(False) && bad.get("error") is Some(String(_)))
+}
+'''
+
 
 def run(command, cwd):
     p = subprocess.run(command, cwd=cwd, capture_output=True, text=True,
@@ -124,7 +234,11 @@ def main():
     report = {"pass": False, "dependency_source": "extracted moon package archive",
               "resolution": "moon.work members and a versioned import, frozen",
               "tested_apis": ["dpss","estimate","band_power","monitor","push","reset",
-                              "cross_spectrum","MTError.Invalid"],
+                              "cross_spectrum","MTError.Invalid","eigencoefficients",
+                              "transform.plan","timefreq.Plan.welch","resample.Converter.stream",
+                              "irregular.Series.scan","irregular.Series.fit","inference.jackknife_psd",
+                              "multichannel.SpectralMatrix.pair","recording.begin_writer",
+                              "recording.open_wave","recording/analysis.capture_plan","analysisio.analyze"],
               "test_results": {}}
     stage = "package"
     with tempfile.TemporaryDirectory(prefix="slepian-test-", dir=opts.scratch_parent) as tmp:
@@ -153,16 +267,24 @@ def main():
             (consumer/"moon.mod").write_text(
                 f'name = "{CONSUMER}"\nversion = "0.0.1"\nimport {{ "{name}@{version}", }}\n',
                 encoding="utf-8")
-            (consumer/"moon.pkg").write_text(f'import {{ "{name}" @mt, }} for "test"\n',encoding="utf-8")
-            (consumer/"external_test.mbt").write_text(SMOKE.lstrip(),encoding="utf-8")
+            dependencies = [(f"{name}/{path}" if path else name, alias)
+                            for path, alias in PACKAGES.items()]
+            report["imported_library_packages"] = [path for path, _ in dependencies]
+            dependencies += [("moonbitlang/core/buffer", "buffer"), ("moonbitlang/core/json", "json")]
+            imports = "".join(f'  "{path}" @{alias},\n' for path, alias in dependencies)
+            (consumer/"moon.pkg").write_text('import {\n'+imports+'} for "test"\n', encoding="utf-8")
+            smoke = SMOKE.lstrip() + EXTENDED
+            expected = len(re.findall(r'^test "', smoke, re.M))
+            (consumer/"external_test.mbt").write_text(smoke, encoding="utf-8")
             for target in ["wasm", "wasm-gc", "js"]:
                 stage = f"consumer test for {target}"
                 log = run(["moon","test","--frozen","--package",CONSUMER,"--target",target,
                            "--deny-warn"],consumer)
                 counts = re.search(r'Total tests:\s*(\d+), passed:\s*(\d+), failed:\s*(\d+)',log)
-                if not counts or tuple(map(int,counts.groups())) != (5,5,0):
-                    raise RuntimeError("expected five passing external tests\n"+log)
-                report["test_results"][target] = {"total":5,"passed":5,"failed":0}
+                if not counts or tuple(map(int,counts.groups())) != (expected,expected,0):
+                    raise RuntimeError(f"expected {expected} passing external tests\n"+log)
+                report["test_results"][target] = dict(zip(("total","passed","failed"),
+                                                        map(int,counts.groups())))
             report["pass"] = True
         except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
             # Diagnostics go to the terminal; no machine-specific paths enter the report.

@@ -46,7 +46,7 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 19, passed: 19, failed: 0."
+      "result": "Total tests: 51, passed: 51, failed: 0."
     },
     {
       "command": [
@@ -67,7 +67,7 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 19, passed: 19, failed: 0."
+      "result": "Total tests: 51, passed: 51, failed: 0."
     },
     {
       "command": [
@@ -88,7 +88,7 @@
         "--deny-warn"
       ],
       "exit": 0,
-      "result": "Total tests: 19, passed: 19, failed: 0."
+      "result": "Total tests: 51, passed: 51, failed: 0."
     },
     {
       "command": [
@@ -140,28 +140,72 @@
         "python",
         "tools/oracle.py"
       ],
-      "exit": 0
+      "exit": 0,
+      "validated_json": true
     },
     {
       "command": [
         "python",
         "tools/cross_oracle.py"
       ],
-      "exit": 0
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/signal_oracle.py"
+      ],
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/inference_oracle.py"
+      ],
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/multichannel_oracle.py"
+      ],
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/recording_oracle.py"
+      ],
+      "exit": 0,
+      "validated_json": true
     },
     {
       "command": [
         "python",
         "tools/noaa_demo.py"
       ],
-      "exit": 0
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/integration_jobs.py"
+      ],
+      "exit": 0,
+      "validated_json": true
     },
     {
       "command": [
         "python",
         "tools/consumer.py"
       ],
-      "exit": 0
+      "exit": 0,
+      "validated_json": true
     },
     {
       "command": [
@@ -169,8 +213,47 @@
         "tools/build_viewer.py"
       ],
       "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/build_lab.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "python",
+        "tools/viewer_smoke.py"
+      ],
+      "exit": 0,
+      "validated_json": true
+    },
+    {
+      "command": [
+        "python",
+        "tools/lab_smoke.py",
+        "--no-build"
+      ],
+      "exit": 0,
+      "validated_json": true
     }
   ],
-  "wasm_bytes": 44900,
-  "wasm_sha256": "0bea00c9ddd53a6376f0d1be1048548d91df2a4860475365ef340599c97ad767"
+  "browser_requested": true,
+  "artifacts": {
+    "web/slepiankit.wasm": {
+      "bytes": 45237,
+      "sha256": "f6d47962bd7c6ab3adb932c885c1811fbdc7bae1bcb6b3b1bc182fa06fc9a2ce"
+    },
+    "web/viewer.html": {
+      "bytes": 108751,
+      "sha256": "ddbacc188c1c9f2cf30925b071b0da6e5980f3334049e33a8c97f34971c46f77"
+    },
+    "web/lab.html": {
+      "bytes": 1246423,
+      "sha256": "cf1c92c79d7aeb6ce2de4b0b0d8da9c2c925138717e1825812e69efb36223f31"
+    }
+  },
+  "wasm_bytes": 45237,
+  "wasm_sha256": "f6d47962bd7c6ab3adb932c885c1811fbdc7bae1bcb6b3b1bc182fa06fc9a2ce"
 }

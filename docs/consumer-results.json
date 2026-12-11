@@ -10,28 +10,52 @@
     "push",
     "reset",
     "cross_spectrum",
-    "MTError.Invalid"
+    "MTError.Invalid",
+    "eigencoefficients",
+    "transform.plan",
+    "timefreq.Plan.welch",
+    "resample.Converter.stream",
+    "irregular.Series.scan",
+    "irregular.Series.fit",
+    "inference.jackknife_psd",
+    "multichannel.SpectralMatrix.pair",
+    "recording.begin_writer",
+    "recording.open_wave",
+    "recording/analysis.capture_plan",
+    "analysisio.analyze"
   ],
   "test_results": {
     "wasm": {
-      "total": 5,
-      "passed": 5,
+      "total": 13,
+      "passed": 13,
       "failed": 0
     },
     "wasm-gc": {
-      "total": 5,
-      "passed": 5,
+      "total": 13,
+      "passed": 13,
       "failed": 0
     },
     "js": {
-      "total": 5,
-      "passed": 5,
+      "total": 13,
+      "passed": 13,
       "failed": 0
     }
   },
-  "archive_name": "local-slepiankit-0.1.0.zip",
-  "archive_files": 54,
+  "archive_name": "local-slepiankit-0.2.0.zip",
+  "archive_files": 135,
   "module": "local/slepiankit",
-  "version": "0.1.0",
-  "archive_sha256": "2d03c5a4426e31d9200a8886aac567f706de85681a72d6825ee724d52a9c4c62"
+  "version": "0.2.0",
+  "archive_sha256": "76220e39b72a0b009f64bd56f652b498e727553c98b071a696407b648227aa41",
+  "imported_library_packages": [
+    "local/slepiankit",
+    "local/slepiankit/transform",
+    "local/slepiankit/timefreq",
+    "local/slepiankit/resample",
+    "local/slepiankit/irregular",
+    "local/slepiankit/inference",
+    "local/slepiankit/multichannel",
+    "local/slepiankit/recording",
+    "local/slepiankit/recording/analysis",
+    "local/slepiankit/analysisio"
+  ]
 }

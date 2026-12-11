@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/recording/analysis"
+
+import {
+  "local/slepiankit",
+  "local/slepiankit/recording",
+}
+
+// Values
+pub fn capture_plan(@recording.Wave, Int32, Int32, Double, Int32, Int32, @slepiankit.Weighting, demean? : Bool) -> CapturePlan raise AnalysisError
+
+// Errors
+pub(all) suberror AnalysisError {
+  ReadFailed(String)
+  InvalidPlan(String)
+  AnalysisFailed(String)
+}
+
+// Types and methods
+pub(all) struct CapturePair {
+  frequency_hz : Array[Double]
+  auto_x : Array[Double]
+  auto_y : Array[Double]
+  cross_real : Array[Double]
+  cross_imag : Array[Double]
+  coherence : Array[Double?]
+  complete_windows : Int32
+  discarded_tail_frames : Int32
+}
+
+pub struct CapturePlan {
+  // private fields
+}
+pub fn CapturePlan::analyze(Self, @recording.Wave, Int32, Int32, Int32) -> CaptureSpectrum raise AnalysisError
+pub fn CapturePlan::analyze_pair(Self, @recording.Wave, Int32, Int32, Int32, Int32) -> CapturePair raise AnalysisError
+
+pub(all) struct CaptureSpectrum {
+  frequency_hz : Array[Double]
+  mean_density : Array[Double]
+  min_density : Array[Double]
+  max_density : Array[Double]
+  complete_windows : Int32
+  unconverged_windows : Int32
+  first_frame : Int32
+  last_window_start : Int32
+  discarded_tail_frames : Int32
+}
+
+// Type aliases
+
+// Traits

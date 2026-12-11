@@ -1,0 +1,151 @@
+{
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "cases": [
+    {
+      "case": "scipy-uint8",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "scipy-int16",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "scipy-int32",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "scipy-float32",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "scipy-float64",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "stdlib-pcm24",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "rifx-pcm16",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "extensible-20-in-24",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "RF64-ds64-table",
+      "reference": "numpy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "BW64-ds64-table",
+      "reference": "numpy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    },
+    {
+      "case": "bwf-v2-cues-loops",
+      "reference": "scipy",
+      "sample_max_abs_error": 0.0,
+      "slice_frames": 6
+    }
+  ],
+  "rejected": [
+    "short-header",
+    "declared-too-long",
+    "invalid-align",
+    "truncated-frame",
+    "compressed-audio",
+    "duplicate-data",
+    "truncated-cue",
+    "missing-ds64"
+  ],
+  "samples_compared": 494,
+  "spectral_pipeline": {
+    "independent_backend": "SciPy periodogram + csd each DPSS taper and file window",
+    "fixture": "seeded two-channel IEEE64 WAVE with unequal gains and quadrature line",
+    "windows": 12,
+    "frequency_bins": 129,
+    "max_abs_errors": {
+      "density": 4.445228907190568e-18,
+      "minimum": 4.824699667560495e-18,
+      "maximum": 3.469446951953614e-18,
+      "auto_x": 4.445228907190568e-18,
+      "auto_y": 1.0570971181733668e-18,
+      "real": 1.0069104160485495e-19,
+      "imag": 2.168404344971009e-18,
+      "coherence": 1.8034185256254887e-14
+    },
+    "clock_hz": 2048
+  },
+  "installed_scipy_fixtures": [
+    {
+      "name": "test-44100Hz-2ch-32bit-float-be.wav",
+      "frames": 441,
+      "channels": 2,
+      "compared": 86
+    },
+    {
+      "name": "test-44100Hz-2ch-32bit-float-le.wav",
+      "frames": 441,
+      "channels": 2,
+      "compared": 86
+    },
+    {
+      "name": "test-44100Hz-be-1ch-4bytes.wav",
+      "frames": 4410,
+      "channels": 1,
+      "compared": 43
+    },
+    {
+      "name": "test-44100Hz-le-1ch-4bytes-rf64.wav",
+      "frames": 4410,
+      "channels": 1,
+      "compared": 43
+    },
+    {
+      "name": "test-48000Hz-2ch-64bit-float-le-wavex.wav",
+      "frames": 480,
+      "channels": 2,
+      "compared": 86
+    },
+    {
+      "name": "test-8000Hz-be-3ch-5S-24bit.wav",
+      "frames": 5,
+      "channels": 3,
+      "compared": 15
+    },
+    {
+      "name": "test-8000Hz-le-2ch-1byteu.wav",
+      "frames": 800,
+      "channels": 2,
+      "compared": 86
+    },
+    {
+      "name": "test-8000Hz-le-3ch-5S-24bit-rf64.wav",
+      "frames": 5,
+      "channels": 3,
+      "compared": 15
+    }
+  ],
+  "pass": true
+}

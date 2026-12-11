@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "local/slepiankit/resample"
+
+// Values
+pub fn design(Int32, Int32, lobes? : Int32, beta? : Double) -> Converter raise RateError
+
+pub fn prototype(Int32, Int32, Array[Double]) -> Converter raise RateError
+
+// Errors
+pub(all) suberror RateError {
+  InvalidRate(String)
+  RateOverflow(String)
+}
+
+// Types and methods
+pub struct Converter {
+  // private fields
+}
+pub fn Converter::apply(Self, Array[Double], edge? : Edge) -> Array[Double] raise RateError
+pub fn Converter::input_lookahead(Self) -> Int32
+pub fn Converter::output_length(Self, Int32) -> Int32 raise RateError
+pub fn Converter::prototype_taps(Self) -> Array[Double]
+pub fn Converter::ratio(Self) -> (Int32, Int32)
+pub fn Converter::stream(Self) -> Stream
+
+pub(all) enum Edge {
+  Silence
+  Hold
+  Reflect
+}
+
+pub(all) struct SampleBatch {
+  first_output : Int64
+  values : Array[Double]
+}
+
+pub struct Stream {
+  // private fields
+}
+pub fn Stream::flush(Self) -> SampleBatch raise RateError
+pub fn Stream::push(Self, Array[Double]) -> SampleBatch raise RateError
+pub fn Stream::reset(Self) -> Unit
+
+// Type aliases
+
+// Traits

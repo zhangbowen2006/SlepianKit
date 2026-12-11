@@ -1,0 +1,41 @@
+{
+  "files": 6,
+  "physical_sloc": 920,
+  "without_delimiter_only_lines": 749,
+  "by_package": {
+    "bridge": [
+      176,
+      148
+    ],
+    "core": [
+      744,
+      601
+    ]
+  },
+  "by_file": {
+    "bridge/main.mbt": [
+      176,
+      148
+    ],
+    "cross.mbt": [
+      86,
+      72
+    ],
+    "dpss.mbt": [
+      225,
+      173
+    ],
+    "errors.mbt": [
+      4,
+      3
+    ],
+    "spectrum.mbt": [
+      310,
+      252
+    ],
+    "stream.mbt": [
+      119,
+      101
+    ]
+  }
+}

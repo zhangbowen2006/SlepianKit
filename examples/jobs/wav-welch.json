@@ -1,0 +1,15 @@
+{
+  "operation": "welch",
+  "recording": {
+    "path": "../../_build/guide-tone.wav",
+    "start": 0,
+    "count": 256,
+    "channels": [0]
+  },
+  "frame": 64,
+  "hop": 32,
+  "nfft": 128,
+  "window": "hann",
+  "average": "mean",
+  "detrend": "constant"
+}

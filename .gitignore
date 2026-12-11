@@ -7,3 +7,4 @@ __pycache__/
 .DS_Store
 web/slepiankit.wasm
 web/viewer.html
+web/lab.html
