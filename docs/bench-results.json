@@ -1,0 +1,117 @@
+{
+  "runtime": "v24.22.3",
+  "v8": "13.6.233.17-node.63",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "wasmBytes": 44900,
+  "wasmSha256": "0bea00c9ddd53a6376f0d1be1048548d91df2a4860475365ef340599c97ad767",
+  "signal": "unit sine at 240 Hz plus cosine at 721 Hz with amplitude 0.35",
+  "measurement": "Wall clock, five-trial median. Excludes initial Wasm load. Includes JS bridge and result arrays. Machine-specific, no real-time guarantee.",
+  "unit": "milliseconds",
+  "checksum": 18.749142510776668,
+  "rows": [
+    {
+      "config": {
+        "n": 256,
+        "fs": 2048,
+        "nw": 3,
+        "k": 5,
+        "nfft": 256,
+        "weighting": "eigen",
+        "demean": true
+      },
+      "bins": 129,
+      "samplesPerRecord": 256,
+      "setupTrials": 5,
+      "setupWarmup": 1,
+      "spectraPerTrial": 30,
+      "spectrumTrials": 5,
+      "reusedPlanWarmup": 4,
+      "setupMsMedian": 0.6929999999999978,
+      "spectrumMsMedian": 0.09520999999999992,
+      "setupMs": [
+        0.6983999999999995,
+        0.6595999999999975,
+        0.6632000000000033,
+        0.6929999999999978,
+        0.7208000000000041
+      ],
+      "spectrumMsPerRecord": [
+        0.16075666666666658,
+        0.11607999999999995,
+        0.09520999999999992,
+        0.08674999999999997,
+        0.09103333333333338
+      ]
+    },
+    {
+      "config": {
+        "n": 1024,
+        "fs": 2048,
+        "nw": 3,
+        "k": 5,
+        "nfft": 1024,
+        "weighting": "eigen",
+        "demean": true
+      },
+      "bins": 513,
+      "samplesPerRecord": 1024,
+      "setupTrials": 5,
+      "setupWarmup": 1,
+      "spectraPerTrial": 30,
+      "spectrumTrials": 5,
+      "reusedPlanWarmup": 4,
+      "setupMsMedian": 2.1770000000000067,
+      "spectrumMsMedian": 0.3157066666666665,
+      "setupMs": [
+        2.3233999999999995,
+        2.1770000000000067,
+        2.1847000000000065,
+        2.153800000000004,
+        2.1626999999999867
+      ],
+      "spectrumMsPerRecord": [
+        0.3115799999999998,
+        0.3157066666666665,
+        0.3259200000000002,
+        0.3134433333333334,
+        0.3198999999999998
+      ]
+    },
+    {
+      "config": {
+        "n": 4096,
+        "fs": 2048,
+        "nw": 3,
+        "k": 5,
+        "nfft": 4096,
+        "weighting": "eigen",
+        "demean": true
+      },
+      "bins": 2049,
+      "samplesPerRecord": 4096,
+      "setupTrials": 5,
+      "setupWarmup": 1,
+      "spectraPerTrial": 10,
+      "spectrumTrials": 5,
+      "reusedPlanWarmup": 4,
+      "setupMsMedian": 9.259999999999991,
+      "spectrumMsMedian": 1.3661500000000018,
+      "setupMs": [
+        9.404799999999994,
+        9.444400000000002,
+        9.259999999999991,
+        9.124200000000002,
+        9.151200000000017
+      ],
+      "spectrumMsPerRecord": [
+        1.4793000000000007,
+        1.3464499999999986,
+        1.3221699999999998,
+        1.3661500000000018,
+        1.3719100000000026
+      ]
+    }
+  ]
+}

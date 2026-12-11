@@ -1,0 +1,9 @@
+_build/
+target/
+__pycache__/
+.venv/
+moon.work
+web/slepiankit.wasm
+web/viewer.html
+docs/consumer-results.json
+docs/local-run.json

@@ -1,0 +1,47 @@
+{
+  "n": 512,
+  "fs": 512,
+  "nfft": 2048,
+  "nw": 3,
+  "k": 5,
+  "trials": 320,
+  "seed": 2489586257,
+  "probeFrequencyHz": 96,
+  "wasmSha256": "0bea00c9ddd53a6376f0d1be1048548d91df2a4860475365ef340599c97ad767",
+  "distribution": "independent synthetic zero-mean unit-variance Gaussian records; same record for all methods; no detrending",
+  "hann": "periodic Hann",
+  "welchSegment": 128,
+  "welchHop": 64,
+  "welchSegments": 7,
+  "resolutionMetric": "Smallest symmetric radius around a bin-centred unit cosine that contains 90% of its discrete one-sided spectral power.",
+  "interpretation": "Lower variance can accompany a wider spectral line. Segment length, taper bandwidth and record length fix different spectral windows. The ranking applies only to these settings.",
+  "results": [
+    {
+      "method": "fullRecordHann",
+      "meanNoisePsd": 0.004062843353577627,
+      "trueNoisePsd": 0.00390625,
+      "relativeBias": 0.04008789851587258,
+      "relativeStdDev": 0.9377330548205576,
+      "tone90PercentHalfWidthHz": 1,
+      "toneIntegratedPower": 0.49999999999999756
+    },
+    {
+      "method": "welchHann",
+      "meanNoisePsd": 0.00402064631107078,
+      "trueNoisePsd": 0.00390625,
+      "relativeBias": 0.029285455634119772,
+      "relativeStdDev": 0.4007153440258774,
+      "tone90PercentHalfWidthHz": 3.75,
+      "toneIntegratedPower": 0.5
+    },
+    {
+      "method": "dpssEigen",
+      "meanNoisePsd": 0.003967524828349353,
+      "trueNoisePsd": 0.00390625,
+      "relativeBias": 0.015686356057434292,
+      "relativeStdDev": 0.4614316910424846,
+      "tone90PercentHalfWidthHz": 2.5,
+      "toneIntegratedPower": 0.4999991127115961
+    }
+  ]
+}

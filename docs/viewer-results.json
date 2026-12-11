@@ -1,0 +1,28 @@
+{
+  "pass": true,
+  "protocol": "file://",
+  "browser": "158.0.8127.109",
+  "viewer_bytes": 108303,
+  "viewer_sha256": "6f062e67831b0d8219584a3f65cc206326b44b2d71a9b95a6b5db5094046480a",
+  "wasm_sha256": "0bea00c9ddd53a6376f0d1be1048548d91df2a4860475365ef340599c97ad767",
+  "embedded_license_blocks": 3,
+  "external_requests": 0,
+  "uncaught_errors": 0,
+  "exported_frequency_bins": 1025,
+  "csv_invalid_inputs_rejected": 4,
+  "noaa_peaks_cycles_per_day": {
+    "diurnal": 1.03125,
+    "semidiurnal": 1.91015625
+  },
+  "checks": [
+    "synthetic peak",
+    "NOAA hourly sample rate and two frequency bands",
+    "physical units in downloaded CSV",
+    "log axis",
+    "keyboard frequency probe",
+    "finite single-column CSV and manual sampling rate",
+    "invalid K",
+    "adaptive estimate",
+    "385 px mobile viewport"
+  ]
+}
