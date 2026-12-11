@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SlepianKit · 多窗功率谱工作台</title>
+<style>
+:root{color-scheme:light;--ink:#182e36;--muted:#526770;--teal:#056b62;--line:#d8e1dd;--sand:#f3f4ee;--amber:#9a541d;--mono:ui-monospace,Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.58 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}header{background:#163335;color:#f7faf6}.bar,main{width:min(1220px,calc(100% - 56px));margin:auto}.bar{height:58px;display:flex;align-items:center;justify-content:space-between}.wordmark{display:flex;align-items:center;gap:11px;font:bold 22px var(--mono);letter-spacing:-1px}.brand{width:30px;height:30px;color:#a5dbbb}.offline{font-size:12px;color:#d2e3da}.dot{color:#99deac}.intro{padding:34px 0 22px;display:flex;align-items:end;justify-content:space-between;gap:25px}.eyebrow{font:600 11px var(--mono);letter-spacing:1.7px;color:var(--teal)}h1,h2,p{margin:0}h1{font-size:clamp(29px,3.3vw,43px);letter-spacing:-1.3px;line-height:1.28;margin:7px 0 8px}.intro p,.sub,.hint,.source-note{color:var(--muted);font-size:13px}.intro .index{color:#6c7c77;font:12px var(--mono);text-align:right;white-space:nowrap}
+.source{background:#e8ede5;border:1px solid #d6dfd4;border-radius:9px;padding:13px 17px;margin:0 0 17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.source strong{margin-right:8px;font-size:13px}.sep{height:23px;border-left:1px solid #c5cebf;margin:0 3px}
+button,input,select{font:inherit}button,.upload{border:1px solid #b9c9be;background:#fff;color:var(--ink);cursor:pointer;border-radius:5px;padding:7px 13px;font-size:13px;line-height:1.44;font-weight:600}button:hover,.upload:hover{border-color:var(--teal)}button[aria-pressed="true"]{background:#164e48;color:white;border-color:#164e48}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,.upload:focus-within,#plot:focus-visible{outline:3px solid #dc9c3c;outline-offset:3px}#import{position:absolute;opacity:0;width:1px;height:1px}.upload{display:inline-flex;align-items:center}.grid{display:grid;grid-template-columns:minmax(0,1fr) 277px;gap:17px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:9px}.chart{padding:20px 22px 16px}.settings{padding:20px}.cardhead,.plotbar,.readout,.actionrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cardhead h2,.settings h2{font-size:18px;letter-spacing:-.35px}.sub{margin-top:4px}#status{font-size:12px;font-weight:600;border:1px solid #c6dacf;color:var(--teal);background:#edf6ee;border-radius:30px;padding:4px 9px}#status[data-kind="error"]{background:#fff3e9;border-color:#eabda6;color:#923511}.plotbar{margin:20px 0 6px}.axislabel{font-weight:600;color:#35554e;font-size:12px}.scale{display:flex;align-items:center;gap:5px}.scale select{font-size:12px;border:1px solid var(--line);border-radius:4px;background:#fafbf8;padding:4px;color:var(--ink)}.plotwrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0 0;overflow:hidden}.plotwrap svg{display:block;width:100%;aspect-ratio:760/282;min-height:180px}.axis{font:12px var(--mono);fill:#57686b}.readout{font-size:12px;margin:7px 0 2px}.readout output{font:12px var(--mono);color:var(--teal)}.metrics{border-top:1px solid var(--line);margin-top:15px;padding-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.metrics span{display:block;color:var(--muted);font-size:12px}.metrics b{font:600 clamp(16px,2vw,21px) var(--mono);display:block;margin:4px 0 2px}.metrics small{font-size:11px;color:var(--muted)}.source-note{border-top:1px solid var(--line);margin-top:14px;padding-top:11px;overflow-wrap:anywhere}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:block;font-size:12px;color:var(--muted);font-weight:600}.field input,.field select{display:block;margin-top:5px;width:100%;border:1px solid #c6d1ca;background:#fdfefa;color:var(--ink);border-radius:4px;padding:7px 9px;font-size:14px}.wide{grid-column:1/-1}.settings h2{margin:0 0 14px}.check{display:flex;align-items:center;gap:6px;font-size:13px;margin:12px 0}.check input{accent-color:var(--teal)}.run{background:var(--teal);border-color:var(--teal);color:white;flex:1}.actionrow{gap:6px}.hint{font-size:12px;line-height:1.7}.settings .hint{margin-top:12px}details{font-size:13px;color:var(--muted);margin:17px 0 22px;padding:13px 17px}details summary{cursor:pointer;font-weight:600;color:var(--ink)}details ul{margin:8px 0 0;padding-left:1.4em}footer{font:11px var(--mono);color:#64716a;margin:20px 0 30px;letter-spacing:.6px} [hidden]{display:none!important}
+@media(max-width:850px){.bar,main{width:calc(100% - 32px)}.grid{grid-template-columns:minmax(0,1fr)}.settings .fields{grid-template-columns:repeat(4,minmax(0,1fr))}.settings .wide{grid-column:span 2}.actionrow{justify-content:start}.run{flex:0 1 auto;min-width:130px}.intro .index{display:none}}
+@media(max-width:540px){.bar,main{width:calc(100% - 20px)}.bar{height:49px}.intro{padding:23px 3px 15px}.source{padding:10px;gap:6px}.source strong{width:100%}.sep{display:none}.source button,.source .upload{font-size:12px;padding:6px 9px}.chart,.settings{padding:14px}.metrics{gap:6px}.settings .fields{grid-template-columns:1fr 1fr}.metrics b{font-size:15px;overflow-wrap:anywhere}.metrics span,.metrics small{font-size:10px}.axis{font-size:13px}.offline{font-size:10px}}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 var(--mono);background:#f6f7f3;padding:10px;border-radius:5px}details a{color:var(--teal);overflow-wrap:anywhere}details h3{font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="wordmark"><svg viewBox="0 0 32 32" class="brand" aria-hidden="true"><path d="M2 22h4l3-13 4 18 4-23 4 19 3-11 3 10h3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>SlepianKit</div><div class="offline"><span class="dot">●</span> 本机离线运行 · WebAssembly</div></div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">SPECTRAL ESTIMATION</div><h1>多窗功率谱工作台</h1><p>用 DPSS 分析等间隔采样记录，查看频带内的功率如何分布。</p></div><div class="index">MOONBIT / WASM<br>单通道 · 单边功率谱密度</div></section>
+<nav class="source" aria-label="信号来源"><strong>输入记录</strong><button id="synthetic" type="button" aria-pressed="true">合成双频信号</button><button id="tide" type="button" aria-pressed="false" hidden>NOAA 小时水位</button><span class="sep"></span><label class="upload">＋ 导入单列 CSV<input id="import" type="file" accept=".csv,.txt,text/plain,text/csv" aria-label="导入单列 CSV"></label></nav>
+<div class="grid"><section class="card chart" aria-label="分析结果">
+<div class="cardhead"><div><h2>功率谱密度</h2><p class="sub" id="record">等待输入</p></div><span id="status" role="status" aria-live="polite">载入计算内核</span></div>
+<div class="plotbar"><span id="ylabel" class="axislabel">纵轴 · 功率谱密度</span><div class="scale"><select id="scale" aria-label="纵轴显示"><option value="lin">线性纵轴</option><option value="db">对数 dB</option></select><select id="unit" aria-label="横轴单位"><option value="hz">频率 · Hz</option><option value="day">频率 · 周/日</option></select></div></div>
+<div class="plotwrap"><svg id="plot" viewBox="0 0 760 282" preserveAspectRatio="none" role="img" tabindex="0" aria-label="功率谱图。左右方向键逐点读取，通过下方读数获取数值。"></svg></div>
+<div class="readout"><span class="hint">指向曲线或用 ← → 逐点读取</span><output id="cursor">—</output></div>
+<div class="metrics"><div><span>最高谱峰（不含直流）</span><b id="peak">—</b><small id="peakunit">频率</small></div><div><span>峰值谱密度</span><b id="power">—</b><small id="powerunit">输入量²/Hz</small></div><div><span>频点间隔 Δf</span><b id="step">—</b><small id="stepunit">频率</small></div></div>
+<p id="tideBands" class="source-note" hidden></p><p id="sourceNote" class="source-note"></p></section>
+<aside class="card settings"><h2>分析参数</h2><form id="settings" novalidate>
+<div class="fields">
+<label class="field wide">采样率 Fs（样本/秒）<input id="fs" type="number" step="any" inputmode="decimal" required></label>
+<label class="field">时带积 NW<input id="nw" type="number" step="any" inputmode="decimal" required></label><label class="field">窗数 K<input id="k" type="number" step="1" min="1" max="32" required></label>
+<label class="field">FFT 点数<select id="nfft"></select></label>
+<label class="field">窗权重<select id="weight"><option value="eigen">集中率</option><option value="equal">等权</option><option value="adaptive">自适应</option></select></label>
+</div><label class="check"><input type="checkbox" id="demean" checked>分析前减去样本均值</label>
+<div class="actionrow"><button class="run" id="run" type="submit">计算功率谱</button><button type="button" id="save" disabled>导出 CSV</button></div></form>
+<p id="message" class="hint" aria-live="polite">正在准备内核…</p></aside></div>
+<details class="card"><summary>输入格式、单位与解读</summary><ul>
+<li>CSV 每行一个有限十进制数，无表头、空行或时间列。接受科学计数法、文件末尾单个换行及 UTF-8 BOM。请提供 2–8192 个连续等间隔样本。导入后输入真实采样率。</li>
+<li>半带宽为 NW × Fs / N。增大 NW 通常会平滑谱峰，相邻窄带也更难区分。增大 FFT 点数只会细化显示网格。</li>
+<li>周/日用于慢变化信号。1 Hz = 86400 周/日，改换横轴单位时谱密度同时除以 86400，频带积分的功率保持不变。dB 纵轴以当前单位的 1 单位谱密度为参考，低于显示下限的值绘在底部。</li>
+<li>CSV 导出总是保留每个频点的线性密度，同时提供 Hz 和周/日两套频率与密度值，以及近似等效自由度。自适应未收敛会在状态栏标明。</li>
+</ul></details>
+<details class="card"><summary>开源许可与数据来源</summary><p>旧金山站逐时水位来自 NOAA CO-OPS 9414290，采用 MLLW 基准、米制单位和 UTC 时间。<a href="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=20230101&amp;end_date=20230116&amp;station=9414290&amp;product=hourly_height&amp;datum=MLLW&amp;time_zone=gmt&amp;units=metric&amp;format=json" target="_blank" rel="noreferrer">手动访问 NOAA 原始数据</a>。页面运行无需联网。</p>__EMBED_LICENSES__</details>
+<footer>SlepianKit · 纯 MoonBit 数值内核 · 数据仅在本机页面计算</footer></main>
+<script>
+'use strict';
+__EMBED_ENGINE__
+const encodedWasm = '__EMBED_WASM__';
+const tideRecord = __EMBED_TIDE__;
+const $ = id => document.getElementById(id);
+const nf = n => n === 0 ? '0' : (Math.abs(n)>=100000 || Math.abs(n)<0.001
+  ? n.toExponential(3) : Number(n.toPrecision(5)).toString());
+const fmtTick = n => n === 0 ? '0' : (Math.abs(n)>=10000 || Math.abs(n)<0.001
+  ? n.toExponential(1) : Number(n.toPrecision(3)).toString());
+const pow2 = n => 2**Math.ceil(Math.log2(n));
+let engine, active, result, selected=0, sourceVersion=0;
+const point={left:64,right:738,top:17,bottom:245};
+const color='#087c68';
+function status(s,err=false){$('status').textContent=s;$('status').dataset.kind=err?'error':'ok'}
+function unitFactor(){return $('unit').value==='day'?86400:1}
+function unitName(){return $('unit').value==='day'?'周/日':'Hz'}
+function denUnit(){return (active?.physical==='m'?'m²':'输入量²')+($('unit').value==='day'?'/(周/日)':'/Hz')}
+function wipe(text,err=false){
+  result=null;$('save').disabled=true;status(text,err);$('plot').replaceChildren();
+  $('tideBands').hidden=true;
+  for(const id of ['peak','power','step','cursor'])$(id).textContent='—';
+}
+function mark(){
+  if(!active)return;
+  wipe('等待重新计算');$('message').textContent='参数已更改，计算后可查看新结果。';
+}
+function setFFT(n,preferred){$('nfft').replaceChildren();
+ for(let p=pow2(n); p<=65536; p*=2){const o=new Option(String(p),String(p));$('nfft').add(o)}
+ $('nfft').value=String(Math.min(65536,Math.max(pow2(n),preferred)))}
+function setRecord(kind,name,x,note,physical,nw,k,nfft,fs,axis,auto=true){
+ active={kind,name,x,note,physical};$('record').textContent=name+' · '+x.length+' 个样本';
+ $('sourceNote').textContent=note;$('synthetic').setAttribute('aria-pressed',String(kind==='synthetic'));
+ $('tide').setAttribute('aria-pressed',String(kind==='tide'));
+ $('fs').value=fs===null?'':String(fs);$('nw').value=String(nw);$('k').value=String(k);setFFT(x.length,nfft);
+ $('unit').value=axis;$('weight').value='eigen';$('demean').checked=true;$('scale').value='lin';
+ wipe(auto?'正在计算':'等待采样率');
+ if(auto)calculate();else{$('message').textContent='请输入这份记录的采样率（样本/秒），再计算功率谱。';$('fs').focus()}
+}
+function synthetic(){
+ sourceVersion++;const fs=1024,n=1024;
+ let seed=37191;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ const x=Float64Array.from({length:n},(_,i)=>Math.sin(2*Math.PI*88.25*i/fs)+0.37*Math.sin(2*Math.PI*193.5*i/fs)+0.35*(rand()-0.5));
+ setRecord('synthetic','合成双频振动',x,'已知输入含 88.25 Hz 与 193.5 Hz 两个正弦分量及固定种子的噪声。多窗平滑会使最高频点偏离正弦的精确频率。','unit',3,5,2048,fs,'hz')
+}
+function tide(){
+ sourceVersion++;if(!tideRecord)return;
+ setRecord('tide','NOAA · 旧金山 9414290 站',tideRecord.values,
+  'NOAA CO-OPS 实测水位，单位米，基准 MLLW。'+tideRecord.first.slice(0,10)+' 至 '+tideRecord.last.slice(0,10)+'（UTC），每小时一条。横轴 1 和 2 周/日分别接近全日潮与半日潮周期。','m',2.5,4,2048,1/3600,'day')
+}
+function parseCsv(txt){
+ const lines=txt.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+ if(lines.at(-1)==='')lines.pop();
+ if(lines.length<2||lines.length>8192)throw Error('需有 2–8192 个样本，当前行数为 '+lines.length+'。');
+ const num=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+ return Float64Array.from(lines,(s,i)=>{const z=s.trim();if(!num.test(z)||!Number.isFinite(Number(z)))throw Error('第 '+(i+1)+' 行无效。每行须有且仅有一个有限数值，文件中不能有空行或表头。');return Number(z)});
+}
+async function upload(e){
+ const file=e.target.files[0];e.target.value='';if(!file)return;const token=++sourceVersion;
+ try{
+  if(file.size>1024*1024)throw Error('CSV 超过 1 MiB，最多支持 8192 个样本。');
+  const x=parseCsv(await file.text());if(token!==sourceVersion)return;
+  setRecord('custom',file.name,x,'本机导入的等间隔样本。采样频率与信号单位以采集记录为准。','unit',Math.min(3,x.length/4),Math.min(5,x.length),pow2(x.length),null,'hz',false);
+ }catch(err){if(token!==sourceVersion)return;active=null;wipe('导入失败',true);$('message').textContent=String(err.message);$('record').textContent='未导入有效记录';$('sourceNote').textContent='可重新选择 CSV，或切换到内置示例。';for(const id of ['synthetic','tide'])$(id).setAttribute('aria-pressed','false')}
+}
+function calculate(){
+ if(!active||!engine)return;
+ try{const x=active.x,n=x.length,fs=$('fs').valueAsNumber,nw=$('nw').valueAsNumber,k=$('k').valueAsNumber,
+   nfft=Number($('nfft').value),weighting=$('weight').value,demean=$('demean').checked;
+  if(!(Number.isFinite(fs)&&fs>0))throw Error('采样率必须是大于零的有限数值。');
+  if(!(nw>0&&nw<n/2))throw Error('时带积 NW 必须大于 0 且小于 '+(n/2)+'。');
+  if(!Number.isInteger(k)||k<1||k>Math.min(32,n))throw Error('窗数 K 须为 1 至 '+Math.min(32,n)+' 的整数。');
+  const start=performance.now(),job=engine.configure({n,fs,nw,k,nfft,weighting,demean});
+  const s=job.run(x);let peak=1;for(let i=2;i<s.density.length;i++)if(s.density[i]>s.density[peak])peak=i;
+  const ms=performance.now()-start;result={...s,peak,nfft,fs};selected=peak;
+  $('save').disabled=false;status(s.converged?'计算完成':'自适应未收敛',!s.converged);
+  $('message').textContent=s.density.length+' 个频点 · 建窗及估计 '+ms.toFixed(1)+' ms。'+(weighting==='adaptive'?'最大迭代次数 '+s.iterations+'。':'')+(!s.converged?'结果保留最后一次迭代。':'');
+  render();
+ }catch(e){wipe('无法计算',true);$('message').textContent=/^[A-Za-z]/.test(e.message)?'数值超出内核允许范围，请检查采样率、幅值与窗参数。':String(e.message)}
+}
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e}
+function items(tag,attrs,t){$('plot').append(el(tag,attrs,t))}
+let cursorRule, cursorDot, valuesForPlot;
+function render(){
+ if(!result)return;
+ const day=unitFactor(),u=unitName(),du=denUnit(),f=result.frequencies,d=result.density,n=d.length,p=result.peak,db=$('scale').value==='db';
+ const {left:L,right:R,top:T,bottom:B}=point;
+ const hi=d[p]>d[0]?d[p]:d[0];
+ const floorDb=hi>0?10*(Math.log10(hi)-Math.log10(day))-90:-120;
+ const maxY=db?floorDb+90:(hi>0?hi/day:1);
+ const minY=db?floorDb:0;let div=maxY-minY;
+ if(div===0)div=1;
+ const px=i=>L+(R-L)*i/(n-1);
+ const py=i=>{
+  const val=db?(d[i]>0?Math.max(floorDb,10*(Math.log10(d[i])-Math.log10(day))):floorDb):d[i]/day;
+  return B-(B-T)*(val-minY)/div};
+ valuesForPlot={px,py};const svg=$('plot');svg.replaceChildren();
+ for(let t=0;t<=4;t++){
+   const x=L+(R-L)*t/4,y=B-(B-T)*t/4;
+   items('line',{x1:L,x2:R,y1:y,y2:y,stroke:'#e1e8e2'});
+   items('line',{x1:x,x2:x,y1:T,y2:B,stroke:'#ecf0ea'});
+   items('text',{x:L-7,y:y+4,'text-anchor':'end',class:'axis'},fmtTick(minY+(maxY-minY)*t/4));
+   items('text',{x,y:B+18,'text-anchor':t===4?'end':t===0?'start':'middle',class:'axis'},fmtTick(f.at(-1)*day*t/4));
+ }
+ // Combine at most one min/max pair per display column. Keeping extrema
+ // prevents narrow spectral lines from disappearing when nfft is large.
+ const ids=[];const buckets=Math.min(n,Math.ceil((R-L)*1.5));
+ for(let b=0;b<buckets;b++){const from=Math.floor(b*n/buckets),to=Math.floor((b+1)*n/buckets);let lo=from,hi=from;
+  for(let i=from+1;i<to;i++){if(d[i]<d[lo])lo=i;if(d[i]>d[hi])hi=i}ids.push(Math.min(lo,hi));if(lo!==hi)ids.push(Math.max(lo,hi));}
+ if(ids[0]!==0)ids.unshift(0);if(ids.at(-1)!==n-1)ids.push(n-1);
+ const path=ids.map((i,j)=>(j===0?'M':'L')+px(i).toFixed(2)+' '+py(i).toFixed(2)).join(' ');
+ items('path',{d:path+' L'+R+' '+B+' L'+L+' '+B+' Z',fill:'#dbede5',opacity:'.78'});
+ items('path',{d:path,stroke:color,fill:'none','stroke-width':1.8,'vector-effect':'non-scaling-stroke'});
+ if(hi>0)items('circle',{cx:px(p),cy:py(p),r:3.4,fill:'#a76124',stroke:'white','stroke-width':1.2});
+ cursorRule=el('line',{y1:T,y2:B,stroke:'#57776d','stroke-dasharray':'3 5'});svg.append(cursorRule);
+ cursorDot=el('circle',{r:3.4,fill:color,stroke:'#fff','stroke-width':'1.4'});svg.append(cursorDot);
+ $('ylabel').textContent='纵轴 · '+(db?'dB（参考 1 '+du+'）':du);$('peakunit').textContent=u;$('stepunit').textContent=u;$('powerunit').textContent=du;
+ $('peak').textContent=d[p]>0?nf(f[p]*day):'无非零峰';$('power').textContent=nf(d[p]/day);$('step').textContent=nf(result.fs/result.nfft*day);
+ $('tideBands').hidden=active.kind!=='tide';
+ if(active.kind==='tide'){
+  const band=(name,lo,hi)=>{let peak=-1;for(let i=1;i<n;i++){const freq=f[i]*86400;if(freq>=lo&&freq<=hi&&(peak<0||d[i]>d[peak]))peak=i;}
+   if(peak<0)return name+'频带网格内无频点';const freq=f[peak]*86400;return name+'频带（'+lo+'–'+hi+' 周/日）的峰值位于 '+nf(freq)+' 周/日，对应周期 '+nf(24/freq)+' 小时'};
+  $('tideBands').textContent=band('全日潮',0.7,1.3)+'。'+band('半日潮',1.65,2.25)+'。';
+ }
+ showCursor();
+}
+function showCursor(){if(!result)return;const i=selected,{px,py}=valuesForPlot;
+ cursorRule.setAttribute('x1',px(i));cursorRule.setAttribute('x2',px(i));cursorDot.setAttribute('cx',px(i));cursorDot.setAttribute('cy',py(i));
+ $('cursor').textContent=nf(result.frequencies[i]*unitFactor())+' '+unitName()+' · '+nf(result.density[i]/unitFactor())+' '+denUnit()}
+function saveCsv(){if(!result)return;
+ const rows=['frequency_hz,psd_per_hz,frequency_cycles_per_day,psd_per_cycle_per_day,equivalent_dof'];
+ for(let i=0;i<result.density.length;i++){const f=result.frequencies[i],p=result.density[i];rows.push([f,p,f*86400,p/86400,result.dof[i]].join(','))}
+ const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+ a.href=url;a.download='slepiankit-spectrum.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$('plot').addEventListener('pointermove',e=>{if(!result)return;const r=$('plot').getBoundingClientRect(),x=(e.clientX-r.left)*760/r.width;
+ selected=Math.max(0,Math.min(result.density.length-1,Math.round((x-point.left)/(point.right-point.left)*(result.density.length-1))));showCursor()});
+$('plot').addEventListener('keydown',e=>{if(!result||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+ selected=e.key==='Home'?0:e.key==='End'?result.density.length-1:Math.max(0,Math.min(result.density.length-1,selected+(e.key==='ArrowRight'?1:-1)));showCursor()});
+$('settings').addEventListener('submit',e=>{e.preventDefault();calculate()});$('settings').addEventListener('input',mark);
+$('unit').addEventListener('change',render);$('scale').addEventListener('change',render);$('save').addEventListener('click',saveCsv);
+$('synthetic').addEventListener('click',synthetic);$('tide').addEventListener('click',tide);$('import').addEventListener('change',upload);
+(async()=>{try{
+ const binary=Uint8Array.from(atob(encodedWasm),c=>c.charCodeAt(0));engine=await loadEngine(binary);
+ if(tideRecord)$('tide').hidden=false;synthetic();
+}catch(err){wipe('内核无法启动',true);$('message').textContent='请用支持标准 WebAssembly 的较新浏览器直接打开完整的 viewer.html 文件。'}})();
+</script></body></html>
