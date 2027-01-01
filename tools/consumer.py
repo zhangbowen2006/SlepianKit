@@ -1,12 +1,8 @@
-"""Build a real MoonBit distribution and test it from a separate local module.
-
-The generated workspace has exactly two members, the extracted archive and
-the consumer. Its explicit versioned import resolves to the former. No
-published namespace, registry download or source-checkout path is needed.
-"""
+"""Test a package in a separate application using a local ZIP or a fresh registry install."""
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -21,6 +17,7 @@ PACKAGES = {
     "": "mt", "transform": "ft", "timefreq": "tf", "resample": "rs",
     "irregular": "ir", "inference": "inf", "multichannel": "mc",
     "recording": "rec", "recording/analysis": "ra", "analysisio": "io",
+    "pipeline": "pipe",
 }
 SMOKE = """
 ///|
@@ -190,15 +187,30 @@ test "JSON analysis accepts a clock request and returns structured input errors"
   guard @json.parse(@io.analyze("{}")) is Object(bad) else { fail("missing error envelope") }
   assert_true(bad.get("ok") is Some(False) && bad.get("error") is Some(String(_)))
 }
+
+///|
+test "a published stream aggregates overlapping windows through the public API" {
+  let x = [1.0,0.5,-1.0,0.0,0.5,0.0,-0.5,0.0,1.0,0.5,-1.0,0.0]
+  let y = x.map(value => 2.0 * value)
+  let p = @pipe.open_stream(2, 16.0, 8, 4, 8, 2.0, 3, max_block=12)
+  p.push_ticks(0L, [x,y])
+  let r = p.finish()
+  assert_eq(r.report.accepted, 2L)
+  guard r.spectrum is Some(s) else { fail("missing aggregate spectrum") }
+  let pair = s.pair(2, 0, 1)
+  guard pair.coherence is Some(c) else { fail("missing stream coherence") }
+  assert_true((c - 1.0).abs() < 1.0e-12)
+  assert_true((pair.auto_y / pair.auto_x - 4.0).abs() < 1.0e-12)
+}
 '''
 
 
-def run(command, cwd):
-    p = subprocess.run(command, cwd=cwd, capture_output=True, text=True,
+def run(command, cwd, env=None):
+    p = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=180)
     if p.returncode:
         raise RuntimeError(p.stdout + p.stderr)
-    return p.stdout + p.stderr
+    return p.stdout if "--json" in command else p.stdout + p.stderr
 
 
 def extract(archive, library):
@@ -222,14 +234,99 @@ def extract(archive, library):
                 dst.mkdir(parents=True, exist_ok=True)
             else:
                 dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytesview(package.read(entry))
+                dst.write_bytes(package.read(entry))
     return names
+
+
+def package_identity(folder):
+    manifest = (folder / "moon.mod").read_text(encoding="utf8")
+    values = [re.search(rf'^{key}\s*=\s*"([^"]+)"', manifest, re.M) for key in ("name", "version")]
+    if not all(values):
+        raise ValueError("missing name or version in moon.mod")
+    return tuple(value[1] for value in values)
+
+
+def payload(archive, installed=None):
+    """Digest each file independently of ZIP entry order, timestamp and compression."""
+    files = {}
+    with zipfile.ZipFile(archive) as package:
+        for entry in package.infolist():
+            if entry.is_dir():
+                continue
+            path = PurePosixPath(entry.filename.replace("\\", "/"))
+            if (path.is_absolute() or ".." in path.parts or ":" in str(path)
+                    or str(path) in files or not path.parts):
+                raise ValueError("invalid or repeated package path")
+            content = package.read(entry)
+            if installed is not None:
+                dest = (installed / str(path)).resolve()
+                if not dest.is_relative_to(installed.resolve()) or dest.read_bytes() != content:
+                    raise ValueError(f"installed file differs from registry archive: {path}")
+            files[str(path)] = hashlib.sha256(content).hexdigest()
+    if "moon.mod" not in files:
+        raise ValueError("package is missing moon.mod")
+    return files
+
+
+def from_registry(spec, work, consumer, candidate, report):
+    name, version = package_identity(ROOT)
+    if spec != f"{name}@{version}" or not re.fullmatch(
+        r"[\w-]+/[\w.-]+@\d+\.\d+\.\d+(?:-[\w.-]+)?", spec
+    ):
+        raise ValueError("specify exactly the module and version declared in this release")
+    report.update(dependency_source="public Mooncakes registry", requested=spec,
+                  resolution="moon add in a new project and empty MOON_HOME, MOON_REGISTRY_API=1")
+    if any((path / "moon.work").exists() for path in consumer.parents):
+        raise RuntimeError("registry consumer cannot inherit any parent workspace")
+    home = work / "registry-home"
+    home.mkdir()
+    # The package manager reads its registry cache from MOON_HOME. Locate the
+    # SDK separately so a pre-existing package or a local credentials file
+    # cannot satisfy a supposedly clean, public installation.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("MOON_", "MOONCAKES_"))}
+    tool = shutil.which("moon")
+    if not tool:
+        raise RuntimeError("moon is missing from PATH")
+    env.update(MOON_HOME=str(home), MOON_TOOLCHAIN_ROOT=str(Path(tool).resolve().parents[1]),
+               MOON_REGISTRY_API="1")
+    (consumer / "moon.mod").write_text(f'name = "{CONSUMER}"\nversion = "0.0.1"\n', encoding="utf8")
+    (consumer / "moon.pkg").write_text("", encoding="utf8")
+    run(["moon", "add", spec], consumer, env)
+    graph = json.loads(run(["moon", "tree", "--json"], consumer, env))
+    nodes, root = graph["modules"], graph["root"]
+    direct = [nodes[e["to"]] for e in graph["edges"] if e["from"] == root and e["name"] == name]
+    if graph.get("status") != "success" or len(direct) != 1 or nodes[root]["name"] != CONSUMER:
+        raise ValueError("dependency tree is missing the exact direct dependency")
+    node = direct[0]
+    if (node["name"] != name or node["version"] != version or node["workspace_member"]
+            or node["source"]["kind"] != "registry" or nodes[root]["workspace_member"]):
+        raise ValueError("resolved dependency is not the requested registry version")
+    library = consumer / ".mooncakes" / name
+    archive = home / "registry/cache" / name / (version + ".zip")
+    if package_identity(library) != (name, version):
+        raise ValueError("installed module identity differs from the requested version")
+    files = payload(archive, library)
+    report.update(source_kind="registry", workspace_member=False, module=name, version=version,
+                  archive_name=archive.name, archive_files=len(files),
+                  archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),
+                  payload_sha256=hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest())
+    if candidate is not None:
+        expected = payload(candidate)
+        report["candidate_archive_sha256"] = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        report["same_zip_bytes"] = report["candidate_archive_sha256"] == report["archive_sha256"]
+        report["same_files"] = expected == files
+        if expected != files:
+            changed = sorted(k for k in expected.keys() | files.keys() if expected.get(k) != files.get(k))
+            raise ValueError(f"candidate and registry package content differ: {changed[:10]}")
+    return archive, name, env
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--report", type=Path, help="save the result in UTF-8 JSON")
-    ap.add_argument("--archive", type=Path, help="test this exact local MoonBit package without rebuilding it")
+    ap.add_argument("--archive", type=Path, help="local module ZIP to test or compare with a registry install")
+    ap.add_argument("--registry", metavar="OWNER/NAME@VERSION",
+                    help="use moon add against public Mooncakes in a fresh, uncached project")
     ap.add_argument("--save-archive", type=Path, help="write the exact tested package here after all backends pass")
     ap.add_argument("--scratch-parent", type=Path, default=ROOT.parent,
                     help="temporary workspace parent outside the checkout; defaults to its parent")
@@ -241,40 +338,50 @@ def main():
                               "transform.plan","timefreq.Plan.welch","resample.Converter.stream",
                               "irregular.Series.scan","irregular.Series.fit","inference.jackknife_psd",
                               "multichannel.SpectralMatrix.pair","recording.begin_writer",
-                              "recording.open_wave","recording/analysis.capture_plan","analysisio.analyze"],
+                              "recording.open_wave","recording/analysis.capture_plan","analysisio.analyze",
+                              "pipeline.open_stream","pipeline.Stream.push_ticks","pipeline.Stream.finish"],
               "test_results": {}}
     stage = "package"
-    with tempfile.TemporaryDirectory(prefix="slepian-test-", dir=opts.scratch_parent) as tmp:
-        work = Path(tmp).resolve()
+    parent = opts.scratch_parent.resolve()
+    if parent.is_relative_to(ROOT):
+        ap.error("consumer temporary directory must be outside the source checkout")
+    # Metadata cache filenames can cross MAX_PATH. Keep the extended path for
+    # Python's recursive cleanup, while passing ordinary paths to the compiler.
+    temp_root = str(parent)
+    if os.name == "nt" and opts.registry and not temp_root.startswith("\\\\"):
+        temp_root = "\\\\?\\" + temp_root
+    with tempfile.TemporaryDirectory(prefix="slepian-test-", dir=temp_root) as tmp:
+        work = Path(tmp.removeprefix("\\\\?\\")).resolve()
         try:
-            if work.is_relative_to(ROOT):
-                raise RuntimeError("consumer temporary directory must be outside the source checkout")
-            build = work / "packed"
-            if opts.archive is None:
-                run(["moon", "package", "--frozen", "--target-dir", str(build)], ROOT)
-                archives = list((build/"publish").glob("*.zip"))
-                if len(archives) != 1:
-                    raise RuntimeError("expected one newly produced package")
-                archive = archives[0]
-            else:
-                archive = opts.archive.resolve()
-            library = work / "library"
-            stage = "extract"
-            names = extract(archive, library)
-            if "moon.mod" not in names:
-                raise ValueError("module archive is missing moon.mod; use a source directory outside ignored build trees")
-            manifest = (library/"moon.mod").read_text(encoding="utf-8")
-            name = re.search(r'^name\s*=\s*"([^"]+)"',manifest,re.M)[1]
-            version = re.search(r'^version\s*=\s*"([^"]+)"',manifest,re.M)[1]
-            report.update(archive_name=archive.name,archive_files=len(names),module=name,
-                          version=version, archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
-            stage = "external workspace"
             consumer = work / "client"
             consumer.mkdir()
-            (work/"moon.work").write_text('members = ["./library", "./client"]\n', encoding="utf-8")
-            (consumer/"moon.mod").write_text(
-                f'name = "{CONSUMER}"\nversion = "0.0.1"\nimport {{ "{name}@{version}", }}\n',
-                encoding="utf-8")
+            env = None
+            if opts.registry:
+                stage = "exact registry installation and content verification"
+                archive, name, env = from_registry(opts.registry, work, consumer, opts.archive, report)
+            else:
+                build = work / "packed"
+                if opts.archive is None:
+                    run(["moon", "package", "--frozen", "--target-dir", str(build)], ROOT)
+                    archives = list((build/"publish").glob("*.zip"))
+                    if len(archives) != 1:
+                        raise RuntimeError("expected one newly produced package")
+                    archive = archives[0]
+                else:
+                    archive = opts.archive.resolve()
+                library = work / "library"
+                stage = "extract"
+                names = extract(archive, library)
+                if "moon.mod" not in names:
+                    raise ValueError("module archive is missing moon.mod; use a source directory outside ignored build trees")
+                name, version = package_identity(library)
+                report.update(archive_name=archive.name,archive_files=len(names),module=name,
+                              version=version, archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest())
+                stage = "external workspace"
+                (work/"moon.work").write_text('members = ["./library", "./client"]\n', encoding="utf-8")
+                (consumer/"moon.mod").write_text(
+                    f'name = "{CONSUMER}"\nversion = "0.0.1"\nimport {{ "{name}@{version}", }}\n',
+                    encoding="utf-8")
             dependencies = [(f"{name}/{path}" if path else name, alias)
                             for path, alias in PACKAGES.items()]
             report["imported_library_packages"] = [path for path, _ in dependencies]
@@ -287,7 +394,7 @@ def main():
             for target in ["wasm", "wasm-gc", "js"]:
                 stage = f"consumer test for {target}"
                 log = run(["moon","test","--frozen","--package",CONSUMER,"--target",target,
-                           "--deny-warn"],consumer)
+                           "--deny-warn"],consumer,env)
                 counts = re.search(r'Total tests:\s*(\d+), passed:\s*(\d+), failed:\s*(\d+)',log)
                 if not counts or tuple(map(int,counts.groups())) != (expected,expected,0):
                     raise RuntimeError(f"expected {expected} passing external tests\n"+log)
@@ -297,13 +404,15 @@ def main():
                 opts.save_archive.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(archive, opts.save_archive)
             report["pass"] = True
-        except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError) as exc:
+        except (OSError, ValueError, TypeError, RuntimeError, subprocess.SubprocessError,
+                KeyError, IndexError, zipfile.BadZipFile) as exc:
             # Diagnostics go to the terminal; no machine-specific paths enter the report.
             report["failure_stage"] = stage
             print(str(exc))
     result = json.dumps(report,indent=2)
     print(result)
     if opts.report:
+        opts.report.parent.mkdir(parents=True, exist_ok=True)
         opts.report.write_text(result+"\n",encoding="utf-8")
     return 0 if report["pass"] else 1
 

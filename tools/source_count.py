@@ -2,7 +2,7 @@
 Whitespace/comments, tests, examples, generated interfaces, tools, CI, web hosts, dependencies
 and build products never count. Also reports non-delimiter lines as a formatting sensitivity.
 """
-import argparse, collections, json, re, subprocess
+import argparse, collections, json, os, re, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +44,11 @@ def report(root, ref=None):
         names=[x.decode() for x in git("ls-tree","-rz","--name-only",ref).split(b"\0") if x]
         get=lambda n:git("show",ref+":"+n).decode("utf-8-sig")
     else:
-        names=[p.relative_to(root).as_posix() for p in root.rglob("*.mbt") if keep(p.relative_to(root).as_posix())]
+        names=[]
+        for folder, dirs, entries in os.walk(root):
+            dirs[:] = [d for d in dirs if d not in EXCLUDED and not d.startswith(".")]
+            names.extend((Path(folder)/name).relative_to(root).as_posix()
+                         for name in entries if name.endswith(".mbt"))
         get=lambda n:(root/n).read_text(encoding="utf-8-sig")
     files={n:sloc(get(n)) for n in sorted(names) if keep(n)}
     groups=collections.defaultdict(lambda:[0,0])

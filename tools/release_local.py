@@ -32,7 +32,7 @@ def main():
     cli.add_argument("--output", type=Path, required=True, help="new or empty release directory")
     cli.add_argument("--scratch-parent", type=Path, default=ROOT.parent,
                      help="writable directory outside ignored build trees for the temporary clean source")
-    cli.add_argument("--browser", action="store_true", help="also run both local Chromium workflows")
+    cli.add_argument("--browser", action="store_true", help="also run all three offline Chromium workflows")
     cli.add_argument("--large-wave", action="store_true", help="also exercise sparse files larger than 4 GiB")
     opts = cli.parse_args()
     out = opts.output.resolve()
@@ -67,19 +67,27 @@ def main():
         run("tools/verify.py", *flags, "--report", evidence/"local-run.json", "--receipts", evidence)
         run("tools/source_count.py", "--report", evidence/"source-size.json")
         pkg = stage / (name.replace("/", "-") + "-" + version + ".zip")
-        run("tools/consumer.py", "--save-archive", pkg, "--report", evidence/"packaged.json")
-        # Independently reopen the saved bytes without invoking moon package a second time.
+        shutil.copyfile(evidence/"consumer.zip", pkg)
+        shutil.copyfile(evidence/"consumer.json", evidence/"packaged.json")
+        # Independently reopen the exact saved bytes without rebuilding the ZIP.
         run("tools/consumer.py", "--archive", pkg, "--report", evidence/"reinstalled.json")
         checked = report(evidence/"local-run.json")
         binary = report(evidence/"reinstalled.json")
-        if not (checked["pass"] and binary["pass"] and binary["archive_sha256"] == digest(pkg)):
+        original = report(evidence/"packaged.json")
+        if not (checked["pass"] and binary["pass"] and original["pass"]
+                and binary["version"] == version and binary["module"] == name
+                and original["archive_sha256"] == binary["archive_sha256"] == digest(pkg)):
             raise RuntimeError("verified package bytes differ from the release")
+        # The verification directory came from a Git archive, so only its creator
+        # can attach the exact source revision to those portable command receipts.
+        checked["archive_revision"] = head
+        (evidence/"local-run.json").write_text(json.dumps(checked, indent=2) + "\n", encoding="utf8")
         history = tmp / "history.bundle"
         branch = git("branch", "--show-current").decode().strip()
         git("bundle", "create", str(history), "HEAD", *(["refs/heads/" + branch] if branch else []))
         git("bundle", "verify", str(history))
-        lab = stage / ("SlepianKit-" + version + "-offline.html")
-        shutil.copyfile(repo/"web/lab.html", lab)
+        for stem, suffix in [("stream", "stream"), ("lab", "offline"), ("viewer", "viewer")]:
+            shutil.copyfile(repo / "web" / (stem + ".html"), stage / f"SlepianKit-{version}-{suffix}.html")
         archive = stage / ("SlepianKit-" + version + ".zip")
         prefix = "SlepianKit/"
         with zipfile.ZipFile(io.BytesIO(source)) as src, zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as dest:

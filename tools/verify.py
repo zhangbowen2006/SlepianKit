@@ -1,7 +1,7 @@
 """Verify the library offline with installed MoonBit, Node, NumPy and SciPy.
 
-Use --browser to include both file:// end-to-end checks (requires Playwright
-and a Chromium browser). Ordinary runs still build both offline HTML apps.
+Use --browser to include the file:// end-to-end checks (requires Playwright
+and Chromium). Ordinary runs still build all three offline HTML apps.
 """
 import argparse
 import hashlib
@@ -13,24 +13,29 @@ import subprocess
 import sys
 import tempfile
 import shutil
+from time import perf_counter
+
+from toolchain import LOCK
 
 ROOT = Path(__file__).resolve().parents[1]
 PY = sys.executable
 ORACLES = (
     "oracle", "cross_oracle", "signal_oracle", "inference_oracle",
     "multichannel_oracle", "recording_oracle", "noaa_demo",
-    "integration_jobs", "consumer",
+    "integration_jobs", "stream_oracle", "stream_host_test", "consumer",
 )
+DELIVERABLES = ("web/slepiankit.wasm", "web/viewer.html", "web/lab.html", "web/stream.html")
 
 
 def commands(browser, large_wave=False):
     """Yield the public command and the kind of evidence to verify."""
-    yield ["moon", "version", "--all"], None
+    yield ["moon", "version", "--all"], "toolchain"
     yield ["moon", "fmt", "--check"], None
     yield ["moon", "check", "--deny-warn", "--target", "all"], None
     for target in ("wasm", "wasm-gc", "js"):
-        yield ["moon", "build", "--release", "--target", target], None
-        yield ["moon", "test", "--target", target, "--deny-warn"], "tests"
+        for profile in ("--debug", "--release"):
+            yield ["moon", "build", profile, "--target", target, "--deny-warn"], None
+            yield ["moon", "test", profile, "--target", target, "--deny-warn"], "tests"
     yield ["moon", "info"], None
     for demo in ("cmd/demo", "cmd/paired"):
         yield ["moon", "run", demo], None
@@ -43,9 +48,36 @@ def commands(browser, large_wave=False):
         yield [PY, "tools/large_wave_check.py"], "pass"
     yield [PY, "tools/build_viewer.py"], None
     yield [PY, "tools/build_lab.py"], None
+    yield [PY, "tools/build_stream.py"], None
     if browser:
         yield [PY, "tools/viewer_smoke.py"], "viewer"
         yield [PY, "tools/lab_smoke.py", "--no-build"], "lab"
+        yield [PY, "tools/stream_smoke.py", "--no-build"], "viewer"
+
+
+def compiler_versions(output):
+    versions = {}
+    for line in output.splitlines():
+        match = re.match(r"^(moon|moonc|moonrun) (\S+) \(([^)]+)\)", line)
+        if match:
+            versions[match[1]] = {"version": match[2], "build": match[3]}
+    if (versions.get("moonc", {}).get("version") != "v" + LOCK["version"] or
+            any(versions.get(tool, {}).get("version") != LOCK["moon"] or
+                not versions[tool]["build"].startswith(LOCK["commit"] + " ")
+                for tool in ("moon", "moonrun"))):
+        raise ValueError("Unexpected SDK. Run python tools/toolchain.py -- python tools/verify.py")
+    return versions
+
+
+def checkout_revision():
+    """Record the local revision only if the project root is a Git checkout."""
+    if not (ROOT / ".git").exists():
+        return None
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if os.environ.get("GITHUB_ACTIONS") == "true" and revision != os.environ.get("GITHUB_SHA"):
+        raise ValueError("checkout HEAD differs from the triggering GitHub SHA")
+    dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)
+    return {"sha": revision, "clean": not dirty.strip()}
 
 
 def test_result(output):
@@ -56,8 +88,8 @@ def test_result(output):
     if any(passed != total or failed for total, passed, failed in counts):
         raise ValueError("invalid MoonBit test counts")
     total = sum(row[0] for row in counts)
-    if not total:
-        raise ValueError("MoonBit executed zero tests")
+    if total < 60:
+        raise ValueError(f"fewer tests than the 0.2.1 baseline: {total} < 60")
     return f"Total tests: {total}, passed: {total}, failed: 0."
 
 
@@ -95,11 +127,19 @@ def interfaces():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="Write a portable aggregate JSON report")
-    parser.add_argument("--browser", action="store_true", help="Also run both Chromium smoke tests")
+    parser.add_argument("--browser", action="store_true", help="Also run all three Chromium smoke tests")
     parser.add_argument("--large-wave", action="store_true", help="Exercise real >4 GiB sparse RF64/BW64 files on a sparse-capable filesystem")
-    parser.add_argument("--receipts", type=Path, help="Keep the complete successful oracle and browser JSON reports in this directory")
+    parser.add_argument("--receipts", type=Path, help="Keep the tested module ZIP and individual JSON reports in this directory")
+    parser.add_argument("--dry-run", action="store_true", help="Print the planned commands without running them or writing evidence")
     args = parser.parse_args()
+    steps = list(commands(args.browser, args.large_wave))
+    if args.dry_run:
+        for cmd, _ in steps:
+            print(" ".join("python" if s == PY else s for s in cmd))
+        return 0
     records = []
+    revision = checkout_revision()
+    versions = {}
     passed = True
     env = {**os.environ, "PYTHONUTF8": "1"}
     # The independent checks include Python assertions.
@@ -107,8 +147,11 @@ def main():
     build_dir = ROOT / "_build"
     build_dir.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".verify-", dir=build_dir) as tmp:
-        for index, (cmd, kind) in enumerate(commands(args.browser, args.large_wave)):
+        for index, (cmd, kind) in enumerate(steps):
             display = ["python" if part == PY else part for part in cmd]
+            if args.receipts and cmd[1] == "tools/consumer.py":
+                cmd = [*cmd, "--save-archive", str(args.receipts.resolve() / "consumer.zip")]
+                display.extend(["--save-archive", "<receipts>/consumer.zip"])
             record = {"command": display}
             records.append(record)
             print("+", " ".join(display), flush=True)
@@ -116,16 +159,22 @@ def main():
             actual = cmd + (["--report", str(dest)] if kind in ("pass", "viewer", "lab") else [])
             try:
                 old = interfaces() if cmd == ["moon", "info"] else None
+                started = perf_counter()
                 p = subprocess.run(actual, cwd=ROOT, capture_output=True, text=True,
                                    encoding="utf-8", errors="replace", env=env, timeout=360)
+                record["elapsed_seconds"] = round(perf_counter() - started, 3)
                 record["exit"] = p.returncode
                 if p.returncode:
                     print(p.stdout[-2500:], p.stderr[-2500:], file=sys.stderr)
                     record["error"] = "nonzero exit"
                     passed = False
                     break
-                if kind == "tests":
+                if kind == "toolchain":
+                    versions = compiler_versions(p.stdout + "\n" + p.stderr)
+                    print(json.dumps(versions, sort_keys=True), flush=True)
+                elif kind == "tests":
                     record["result"] = test_result(p.stdout + "\n" + p.stderr)
+                    print(record["result"], flush=True)
                 elif kind:
                     check_json(dest, kind)
                     record["validated_json"] = True
@@ -145,11 +194,12 @@ def main():
                 record["error"] = type(exc).__name__
                 passed = False
                 break
-    report = {"pass": passed, "commands": records, "browser_requested": args.browser,
+    report = {"pass": passed, "checkout": revision, "toolchain": versions,
+              "commands": records, "browser_requested": args.browser,
               "large_wave_requested": args.large_wave}
     if passed:
         artifacts = {}
-        for name in ("web/slepiankit.wasm", "web/viewer.html", "web/lab.html"):
+        for name in DELIVERABLES:
             try:
                 content = (ROOT / name).read_bytes()
                 if not content:
