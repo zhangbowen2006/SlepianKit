@@ -88,8 +88,8 @@ def test_result(output):
     if any(passed != total or failed for total, passed, failed in counts):
         raise ValueError("invalid MoonBit test counts")
     total = sum(row[0] for row in counts)
-    if total < 60:
-        raise ValueError(f"fewer tests than the 0.2.1 baseline: {total} < 60")
+    if total < 68:
+        raise ValueError(f"expected 60 baseline and 8 stream tests or more, got {total}")
     return f"Total tests: {total}, passed: {total}, failed: 0."
 
 
