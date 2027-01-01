@@ -12,6 +12,8 @@ import sys
 import tempfile
 import zipfile
 
+from verify_package import compare_source
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -68,6 +70,8 @@ def main():
         run("tools/source_count.py", "--report", evidence/"source-size.json")
         pkg = stage / (name.replace("/", "-") + "-" + version + ".zip")
         shutil.copyfile(evidence/"consumer.zip", pkg)
+        audit = compare_source(source, pkg, head)
+        (evidence/"package-content.json").write_text(json.dumps(audit, indent=2) + "\n", encoding="utf8")
         shutil.copyfile(evidence/"consumer.json", evidence/"packaged.json")
         # Independently reopen the exact saved bytes without rebuilding the ZIP.
         run("tools/consumer.py", "--archive", pkg, "--report", evidence/"reinstalled.json")
@@ -107,6 +111,7 @@ def main():
         receipt = {"pass": True, "revision": head, "module": name, "version": version,
                    "source": "git archive HEAD, empty build directory", "tests": checked,
                    "separately_reinstalled": binary, "source_size": report(evidence/"source-size.json"),
+                   "package_content": audit,
                    "sha256": {p.name: digest(p) for p in sorted(stage.iterdir())}}
         (stage/"release.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf8")
         out.mkdir(parents=True, exist_ok=True)

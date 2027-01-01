@@ -37,8 +37,10 @@ jobs:
           python tools/toolchain.py --offline -- python tools/verify.py
           --browser --large-wave --report _build/acceptance/summary.json
           --receipts _build/acceptance
-      - name: Ensure public interfaces are current
-        run: git diff --exit-code -- '*.mbti'
+      - name: Verify interfaces and every package file against the checked-out commit
+        run: |
+          git diff --exit-code -- '*.mbti'
+          python tools/verify_package.py _build/acceptance/consumer.zip --report _build/acceptance/package-content.json
       - name: Compare the published module against the tested ZIP and reinstall it
         if: github.event_name == 'workflow_dispatch' && inputs.registry
         run: |
