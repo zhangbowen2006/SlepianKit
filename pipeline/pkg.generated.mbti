@@ -1,0 +1,69 @@
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/pipeline"
+
+import {
+  "zhangbowen2006/slepiankit/multichannel",
+  "zhangbowen2006/slepiankit/recording",
+}
+
+// Values
+pub fn open_stream(Int32, Double, Int32, Int32, Int32, Double, Int32, epoch? : Double, tolerance? : Double, max_block? : Int32, trace_limit? : Int32) -> Stream raise StreamError
+
+// Errors
+pub(all) suberror StreamError {
+  InvalidInput(String)
+  Closed(String)
+  AnalysisError(String)
+}
+
+// Types and methods
+pub(all) struct Issue {
+  first : Int64
+  stop : Int64
+  reason : Quality
+}
+
+#derive(Eq)
+pub(all) enum Quality {
+  Gap
+  ClockOffset
+  InvalidSample
+}
+
+pub(all) struct Report {
+  rows : Int64
+  ticks : Int64
+  missing_ticks : Int64
+  invalid_rows : Int64
+  clock_rejected_rows : Int64
+  accepted : Int64
+  rejected : Int64
+  rejected_gap : Int64
+  rejected_clock : Int64
+  rejected_invalid : Int64
+  accepted_start_mod : Int64
+  tail : Int32
+  peak_buffered : Int32
+  buffer_capacity : Int32
+  max_block : Int32
+  trace : Array[Issue]
+  omitted_issues : Int64
+  cancelled : Bool
+}
+
+pub(all) struct ResultSet {
+  report : Report
+  spectrum : @multichannel.SpectralMatrix?
+}
+
+type Stream
+pub fn Stream::finish(Self, expected_ticks? : Int64?, cancel? : Bool) -> ResultSet raise StreamError
+pub fn Stream::gap_until(Self, Int64) -> Unit raise StreamError
+pub fn Stream::progress(Self) -> Report
+pub fn Stream::push_ticks(Self, Int64, Array[Array[Double]], valid? : Array[Bool]?) -> Unit raise StreamError
+pub fn Stream::push_timed(Self, Array[Double], Array[Array[Double]], valid? : Array[Bool]?) -> Unit raise StreamError
+pub fn Stream::push_wave(Self, @recording.Wave, Array[Int32], Int32, Int32, Int64, valid? : Array[Bool]?) -> Unit raise StreamError
+
+// Type aliases
+
+// Traits

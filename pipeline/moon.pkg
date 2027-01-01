@@ -1,0 +1,6 @@
+import {
+  "zhangbowen2006/slepiankit" @mt,
+  "zhangbowen2006/slepiankit/irregular" @clock,
+  "zhangbowen2006/slepiankit/multichannel" @mc,
+  "zhangbowen2006/slepiankit/recording" @rec,
+}

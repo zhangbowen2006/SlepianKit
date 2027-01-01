@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "accepted_starts": [
+    0,
+    24
+  ],
+  "rejected": 5,
+  "chunk_rows": [
+    1,
+    5,
+    32
+  ],
+  "zero_power": true,
+  "unfinished_tail": 7,
+  "invalid_jobs_rejected": 14
+}
