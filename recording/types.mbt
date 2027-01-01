@@ -8,18 +8,20 @@ pub(all) suberror WaveError {
 }
 
 ///|
+#derive(Eq)
 pub(all) enum Container {
   Riff
   Rifx
   Rf64
   Bw64
-} derive(Eq)
+}
 
 ///|
+#derive(Eq)
 pub(all) enum Encoding {
   IntegerPCM
   IEEEFloat
-} derive(Eq)
+}
 
 ///|
 pub(all) struct WaveFormat {
@@ -80,14 +82,14 @@ pub(all) struct Broadcast {
 }
 
 ///|
-pub struct Wave {
-  priv reader : (UInt64, Int32) -> Bytes?
-  priv physical_size : UInt64
-  priv kind : Container
-  priv fmt : WaveFormat
-  priv spans : Array[ChunkRef]
-  priv audio : ChunkRef
-  priv nframes : Int32
+struct Wave {
+  reader : (UInt64, Int32) -> Bytes?
+  physical_size : UInt64
+  kind : Container
+  fmt : WaveFormat
+  spans : Array[ChunkRef]
+  audio : ChunkRef
+  nframes : Int32
 }
 
 ///|
@@ -275,7 +277,7 @@ fn write_chunk(
 ) -> Unit {
   b.write_string_utf8(tag)
   write_u32(b, payload.length().reinterpret_as_uint(), be)
-  b.write_bytes(payload)
+  b.write_bytesview(payload)
   if payload.length() % 2 != 0 {
     b.write_byte(b'\x00')
   }

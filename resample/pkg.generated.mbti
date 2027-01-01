@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/resample"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/resample"
 
 // Values
 pub fn design(Int32, Int32, lobes? : Int32, beta? : Double) -> Converter raise RateError
@@ -13,9 +13,7 @@ pub(all) suberror RateError {
 }
 
 // Types and methods
-pub struct Converter {
-  // private fields
-}
+type Converter
 pub fn Converter::apply(Self, Array[Double], edge? : Edge) -> Array[Double] raise RateError
 pub fn Converter::input_lookahead(Self) -> Int32
 pub fn Converter::output_length(Self, Int32) -> Int32 raise RateError
@@ -34,9 +32,7 @@ pub(all) struct SampleBatch {
   values : Array[Double]
 }
 
-pub struct Stream {
-  // private fields
-}
+type Stream
 pub fn Stream::flush(Self) -> SampleBatch raise RateError
 pub fn Stream::push(Self, Array[Double]) -> SampleBatch raise RateError
 pub fn Stream::reset(Self) -> Unit

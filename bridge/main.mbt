@@ -18,6 +18,7 @@ priv struct Job {
 let current : Ref[Job?] = Ref(None)
 
 ///|
+#export_name("configure")
 pub fn configure(
   n : Int32,
   fs : Double,
@@ -56,6 +57,7 @@ pub fn configure(
 }
 
 ///|
+#export_name("put")
 pub fn put(i : Int32, x : Double) -> Int32 {
   guard current.val is Some(job) else { return -1 }
   guard i == job.written &&
@@ -75,6 +77,7 @@ pub fn put(i : Int32, x : Double) -> Int32 {
 }
 
 ///|
+#export_name("calculate")
 pub fn calculate() -> Int32 {
   guard current.val is Some(job) else { return -1 }
   guard job.written == job.input.length() else { return -2 }
@@ -95,6 +98,7 @@ pub fn calculate() -> Int32 {
 }
 
 ///|
+#export_name("bin_value")
 pub fn bin_value(b : Int32, field : Int32) -> Double {
   guard current.val is Some(job) &&
     job.spec is Some(s) &&
@@ -111,6 +115,7 @@ pub fn bin_value(b : Int32, field : Int32) -> Double {
 }
 
 ///|
+#export_name("window_value")
 pub fn window_value(k : Int32, i : Int32) -> Double {
   guard current.val is Some(job) &&
     k >= 0 &&
@@ -123,6 +128,7 @@ pub fn window_value(k : Int32, i : Int32) -> Double {
 }
 
 ///|
+#export_name("ratio")
 pub fn ratio(k : Int32) -> Double {
   guard current.val is Some(job) && k >= 0 && k < job.bank.ratios.length() else {
     return 0.0 / 0.0
@@ -131,6 +137,7 @@ pub fn ratio(k : Int32) -> Double {
 }
 
 ///|
+#export_name("status")
 pub fn status(field : Int32) -> Int32 {
   guard current.val is Some(job) && job.spec is Some(s) else { return -1 }
   match field {
@@ -141,6 +148,7 @@ pub fn status(field : Int32) -> Int32 {
 }
 
 ///|
+#export_name("put_second")
 pub fn put_second(i : Int32, x : Double) -> Int32 {
   guard current.val is Some(job) &&
     i == job.written_y &&
@@ -156,6 +164,7 @@ pub fn put_second(i : Int32, x : Double) -> Int32 {
 }
 
 ///|
+#export_name("calculate_cross")
 pub fn calculate_cross() -> Int32 {
   guard current.val is Some(job) &&
     job.written == job.input.length() &&
@@ -179,6 +188,7 @@ pub fn calculate_cross() -> Int32 {
 }
 
 ///|
+#export_name("cross_value")
 pub fn cross_value(b : Int32, field : Int32) -> Double {
   guard current.val is Some(job) &&
     job.cross is Some(s) &&

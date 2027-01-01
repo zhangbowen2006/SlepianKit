@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/transform"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/transform"
 
 // Values
 pub fn fft(Array[Double], Array[Double], inverse? : Bool) -> Unit raise TransformError
@@ -22,17 +22,13 @@ pub(all) struct ComplexBins {
   imag : Array[Double]
 }
 
-pub struct FourierPlan {
-  // private fields
-}
+type FourierPlan
 pub fn FourierPlan::execute(Self, Array[Double], Array[Double], inverse? : Bool) -> Unit raise TransformError
 pub fn FourierPlan::real_forward(Self, Array[Double]) -> ComplexBins raise TransformError
 pub fn FourierPlan::real_inverse(Self, ComplexBins) -> Array[Double] raise TransformError
 pub fn FourierPlan::size(Self) -> Int32
 
-pub struct ZoomPlan {
-  // private fields
-}
+type ZoomPlan
 pub fn ZoomPlan::apply(Self, Array[Double], Array[Double]) -> ComplexBins raise TransformError
 pub fn ZoomPlan::frequencies(Self) -> Array[Double]
 

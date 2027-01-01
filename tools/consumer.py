@@ -165,7 +165,7 @@ test "RF64 capture can be written decoded and fed to a measurement plan" {
   let data = [-1.0, -0.5, 0.0, 0.5, 0.0, -0.5, 0.25, 0.75]
   let buffer = @buffer.Buffer()
   let writer = @rec.begin_writer(1, 64, IntegerPCM, 24, 8, part => {
-    buffer.write_bytes(part)
+    buffer.write_bytesview(part)
     true
   }, container=Rf64)
   writer.append([data])
@@ -222,7 +222,7 @@ def extract(archive, library):
                 dst.mkdir(parents=True, exist_ok=True)
             else:
                 dst.parent.mkdir(parents=True, exist_ok=True)
-                dst.write_bytes(package.read(entry))
+                dst.write_bytesview(package.read(entry))
     return names
 
 

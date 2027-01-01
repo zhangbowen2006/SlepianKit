@@ -1,8 +1,8 @@
 ///|
 /// Packed Hermitian matrix for one frequency or one band. Read-only after construction.
-pub struct Hermitian {
-  priv size : Int32
-  priv data : Array[Phasor]
+struct Hermitian {
+  size : Int32
+  data : Array[Phasor]
 }
 
 ///|

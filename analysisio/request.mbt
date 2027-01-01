@@ -382,6 +382,7 @@ fn execute(request : String) -> Json raise {
 ///|
 /// A single finite JSON document goes in and one result object comes out.
 /// Domain errors never masquerade as a successfully empty spectrum.
+#export_name("analyze")
 pub fn analyze(request : String) -> String {
   let answer : Json = try {
     let result = execute(request)

@@ -4,7 +4,7 @@
 
 ## 开始
 
-调用模块在 `moon.pkg` 中引入 `local/slepiankit` 和 `local/slepiankit/inference`。以下片段可放在允许抛出 `@mt.MTError` 的函数中。采样率为每秒样本数时，频率单位是 Hz。
+调用模块在 `moon.pkg` 中引入 `zhangbowen2006/slepiankit` 和 `zhangbowen2006/slepiankit/inference`。以下片段可放在允许抛出 `@mt.MTError` 的函数中。采样率为每秒样本数时，频率单位是 Hz。
 
 ```moonbit
 let plan = @mt.EigenPlan::new(@mt.dpss(x.length(), 3.0, 5), 128.0, 256)

@@ -132,12 +132,12 @@ pub(all) struct WindowStats {
 }
 
 ///|
-pub struct Plan {
-  priv w : Array[Double]
-  priv hop : Int32
-  priv rate : Double
-  priv transform : @tf.FourierPlan
-  priv stats : WindowStats
+struct Plan {
+  w : Array[Double]
+  hop : Int32
+  rate : Double
+  transform : @tf.FourierPlan
+  stats : WindowStats
 }
 
 ///|

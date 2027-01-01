@@ -1,6 +1,6 @@
 import {
-  "local/slepiankit/recording" @rec,
-  "local/slepiankit/recording/analysis",
+  "zhangbowen2006/slepiankit/recording" @rec,
+  "zhangbowen2006/slepiankit/recording/analysis",
 }
 
 supported_targets = "js"
@@ -8,10 +8,5 @@ supported_targets = "js"
 pkgtype(kind: "foreign_library")
 
 options(
-  link: {
-    "js": {
-      "exports": [ "inspect_record", "extract_record", "spectrum_record" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

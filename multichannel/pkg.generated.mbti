@@ -1,8 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/multichannel"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/multichannel"
 
 import {
-  "local/slepiankit",
+  "zhangbowen2006/slepiankit",
 }
 
 // Values
@@ -49,9 +49,7 @@ pub(all) struct DelayEstimate {
   bins_used : Int32
 }
 
-pub struct Hermitian {
-  // private fields
-}
+type Hermitian
 pub fn Hermitian::calibrate(Self, Array[Phasor]) -> Self raise MatrixError
 pub fn Hermitian::dimension(Self) -> Int32
 pub fn Hermitian::get(Self, Int32, Int32) -> Phasor raise MatrixError
@@ -64,9 +62,7 @@ pub fn Hermitian::regress(Self, Int32, Array[Int32], ridge? : Double, pivot_tol?
 pub fn Hermitian::select(Self, Array[Int32]) -> Self raise MatrixError
 pub fn Hermitian::weighted_power(Self, Array[Phasor]) -> Double raise MatrixError
 
-pub struct MatrixAverage {
-  // private fields
-}
+type MatrixAverage
 pub fn MatrixAverage::clear(Self) -> Unit
 pub fn MatrixAverage::frames(Self) -> Int64
 pub fn MatrixAverage::push(Self, SpectralMatrix, weight? : Double) -> Unit raise MatrixError
@@ -112,9 +108,7 @@ pub(all) struct Segmented {
   unused_tail : Int32
 }
 
-pub struct SpectralMatrix {
-  // private fields
-}
+type SpectralMatrix
 pub fn SpectralMatrix::at(Self, Int32) -> Hermitian raise MatrixError
 pub fn SpectralMatrix::band(Self, Double, Double) -> Hermitian raise MatrixError
 pub fn SpectralMatrix::beam_power(Self, Int32, Array[Double]) -> Double raise MatrixError

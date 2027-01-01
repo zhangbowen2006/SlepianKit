@@ -30,13 +30,13 @@ fn nbase(b : Baseline) -> Int32 {
 /// The epoch is the midpoint of the observation span. Keeping times relative
 /// avoids loss of phase precision for large absolute timestamps. Weights are
 /// normalized by their maximum (the least-squares optimum is unchanged).
-pub struct Series {
-  priv times : Array[Double]
-  priv values : Array[Double]
-  priv weights : Array[Double]
-  priv origin : Double
-  priv extent : Double
-  priv n_used : Int32
+struct Series {
+  times : Array[Double]
+  values : Array[Double]
+  weights : Array[Double]
+  origin : Double
+  extent : Double
+  n_used : Int32
 }
 
 ///|

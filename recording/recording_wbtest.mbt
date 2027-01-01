@@ -15,7 +15,7 @@ fn make_samples(
     bits,
     count,
     x => {
-      sink.write_bytes(x)
+      sink.write_bytesview(x)
       true
     },
     valid_bits~,
@@ -60,7 +60,7 @@ test "valid bits left-justified and speaker-rank mapping" {
     24,
     1,
     x => {
-      source.write_bytes(x)
+      source.write_bytesview(x)
       true
     },
     valid_bits=Some(20),
@@ -93,7 +93,7 @@ test "sink failure state and transactional input validation" {
     8,
     3,
     x => {
-      sink.write_bytes(x)
+      sink.write_bytesview(x)
       true
     },
     clip=Saturate,
@@ -179,23 +179,23 @@ test "RF64 large-offset callback skips a 4 GiB chunk without allocating it" {
   let before = @buffer.Buffer()
   let later = @buffer.Buffer()
   write_chunk(later, "fmt ", fmt_data, false)
-  later.write_bytes(b"data")
+  later.write_bytesview(b"data")
   later.write_uint_le(0xffffffffU)
-  later.write_bytes(b"\x00\x80\x00\x40")
+  later.write_bytesview(b"\x00\x80\x00\x40")
   let last = later.to_bytes()
   let prefix_size = 12UL + 48UL + 8UL
   let total = prefix_size + size_of_junk + last.length().to_uint64()
-  before.write_bytes(b"RF64")
+  before.write_bytesview(b"RF64")
   before.write_uint_le(0xffffffffU)
-  before.write_bytes(b"WAVEds64")
+  before.write_bytesview(b"WAVEds64")
   before.write_uint_le(40U)
   before.write_uint64_le(total - 8UL)
   before.write_uint64_le(4UL)
   before.write_uint64_le(2UL)
   before.write_uint_le(1U)
-  before.write_bytes(b"JUNK")
+  before.write_bytesview(b"JUNK")
   before.write_uint64_le(size_of_junk)
-  before.write_bytes(b"JUNK")
+  before.write_bytesview(b"JUNK")
   before.write_uint_le(0xffffffffU)
   let prefix = before.to_bytes()
   let bytes_read = Ref(0)
@@ -216,18 +216,18 @@ test "RF64 large-offset callback skips a 4 GiB chunk without allocating it" {
 ///|
 test "checked metadata scopes and terminal data padding" {
   let bb = @buffer.Buffer()
-  bb.write_bytes(b"RIFF")
+  bb.write_bytesview(b"RIFF")
   bb.write_uint_le(41U)
-  bb.write_bytes(b"WAVE")
+  bb.write_bytesview(b"WAVE")
   write_chunk(
     bb,
     "fmt ",
     writer_format(1, 8, 8, 8, 0U, IntegerPCM, false).0,
     false,
   )
-  bb.write_bytes(b"data")
+  bb.write_bytesview(b"data")
   bb.write_uint_le(5U)
-  bb.write_bytes(b"\x00\x01\x02\x03\x04")
+  bb.write_bytesview(b"\x00\x01\x02\x03\x04")
   let data = bb.to_bytes()
   let w = open_wave(data)
   assert_true(w.frame_count() == 5)
@@ -281,18 +281,18 @@ test "consume late metadata and align overlapping BWF records" {
   let bare = original.slice(0, 5)
   let bw = @buffer.Buffer()
   let ext = @buffer.Buffer()
-  ext.write_bytes(Bytes::new(320))
-  ext.write_bytes(b"2026-04-01")
-  ext.write_bytes(b"01:02:03")
+  ext.write_bytesview(Bytes::make(320, b'\x00'))
+  ext.write_bytesview(b"2026-04-01")
+  ext.write_bytesview(b"01:02:03")
   ext.write_uint_le(888U)
   ext.write_uint_le(0U)
-  ext.write_bytes(Bytes::new(256))
+  ext.write_bytesview(Bytes::make(256, b'\x00'))
   let ck = @buffer.Buffer()
   write_chunk(ck, "bext", ext.to_bytes(), false)
-  bw.write_bytes(b"RIFF")
+  bw.write_bytesview(b"RIFF")
   bw.write_uint_le((bare.length() - 8 + ck.length()).reinterpret_as_uint())
-  bw.write_bytes(bare[8:])
-  bw.write_bytes(ck.to_bytes())
+  bw.write_bytesview(bare[8:])
+  bw.write_bytesview(ck.to_bytes())
   let parent = open_wave(bw.to_bytes())
   let child = open_wave(parent.slice(2, 3))
   guard align_broadcast(parent, child) is Some(o) else { fail("overlap") }
@@ -305,15 +305,15 @@ test "BWF excerpts may end at midnight but never contain the next day" {
   let bare = make_samples([[0.0, 0.25, -0.25, 0.5]], IntegerPCM, 16, Riff)
   let day = 44100UL * 86400UL
   let bext = @buffer.Buffer()
-  bext.write_bytes(Bytes::new(320))
-  bext.write_bytes(b"2026-04-01")
-  bext.write_bytes(b"23:59:59")
+  bext.write_bytesview(Bytes::make(320, b'\x00'))
+  bext.write_bytesview(b"2026-04-01")
+  bext.write_bytesview(b"23:59:59")
   bext.write_uint64_le(day - 3UL)
-  bext.write_bytes(Bytes::new(256))
+  bext.write_bytesview(Bytes::make(256, b'\x00'))
   let file = @buffer.Buffer()
-  file.write_bytes(b"RIFF")
+  file.write_bytesview(b"RIFF")
   file.write_uint_le((bare.length() + bext.length()).reinterpret_as_uint())
-  file.write_bytes(bare[8:])
+  file.write_bytesview(bare[8:])
   write_chunk(file, "bext", bext.to_bytes(), false)
   let source = open_wave(file.to_bytes())
   guard open_wave(source.slice(1, 2)).broadcast() is Some(b) else {

@@ -1,4 +1,4 @@
 import {
   "moonbitlang/core/math",
-  "local/slepiankit/transform" @tf,
+  "zhangbowen2006/slepiankit/transform" @tf,
 }

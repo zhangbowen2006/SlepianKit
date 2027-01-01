@@ -103,6 +103,7 @@ fn inspect_impl(
 }
 
 ///|
+#export_name("inspect_record")
 pub fn inspect_record(
   f : FileSource,
   size : UInt64,
@@ -117,6 +118,7 @@ pub fn inspect_record(
 }
 
 ///|
+#export_name("extract_record")
 pub fn extract_record(
   f : FileSource,
   size : UInt64,
@@ -178,6 +180,7 @@ fn spectral(
 }
 
 ///|
+#export_name("spectrum_record")
 pub fn spectrum_record(
   f : FileSource,
   size : UInt64,

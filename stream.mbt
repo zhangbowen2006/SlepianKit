@@ -7,17 +7,17 @@ pub(all) struct Frame {
 
 ///|
 /// Retains one input ring and one taper bank. A caller controls retention of returned frames.
-pub struct Monitor {
-  priv bank : Tapers
-  priv ring : Array[Double]
-  priv fs : Double
-  priv nfft : Int32
-  priv hop : Int32
-  priv weighting : Weighting
-  priv demean : Bool
-  priv mut cursor : Int32
-  priv mut due : Int32
-  priv mut received : Int64
+struct Monitor {
+  bank : Tapers
+  ring : Array[Double]
+  fs : Double
+  nfft : Int32
+  hop : Int32
+  weighting : Weighting
+  demean : Bool
+  mut cursor : Int32
+  mut due : Int32
+  mut received : Int64
 }
 
 ///|

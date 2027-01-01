@@ -6,14 +6,14 @@ pub(all) suberror AnalysisError {
 }
 
 ///|
-pub struct CapturePlan {
-  priv fs : Double
-  priv width : Int32
-  priv hop : Int32
-  priv nfft : Int32
-  priv tapers : @mt.Tapers
-  priv weighting : @mt.Weighting
-  priv demean : Bool
+struct CapturePlan {
+  fs : Double
+  width : Int32
+  hop : Int32
+  nfft : Int32
+  tapers : @mt.Tapers
+  weighting : @mt.Weighting
+  demean : Bool
 }
 
 ///|

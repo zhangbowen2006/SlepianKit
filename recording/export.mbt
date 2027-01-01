@@ -22,15 +22,15 @@ fn Wave::slice_bext(
   }
   let ref2 = bext.reference + start.to_uint64()
   let out = @buffer.Buffer()
-  out.write_bytes(original[:338])
+  out.write_bytesview(original[:338])
   write_u32(out, ref2.to_uint(), self.be())
   write_u32(out, (ref2 >> 32).to_uint(), self.be())
-  out.write_bytes(original[346:348])
+  out.write_bytesview(original[346:348])
   if bext.version >= 1 && (start != 0 || count != self.nframes) {
     // The recording identifier cannot be re-issued for edited material.
-    out.write_bytes(Bytes::new(64))
+    out.write_bytesview(Bytes::make(64, b'\x00'))
   } else {
-    out.write_bytes(original[348:412])
+    out.write_bytesview(original[348:412])
   }
   if bext.version >= 2 && (start != 0 || count != self.nframes) {
     // Whole-program integrated loudness is not valid for an excerpt.
@@ -38,9 +38,9 @@ fn Wave::slice_bext(
       write_u16(out, 32767, self.be())
     }
   } else {
-    out.write_bytes(original[412:422])
+    out.write_bytesview(original[412:422])
   }
-  out.write_bytes(original[422:])
+  out.write_bytesview(original[422:])
   out.to_bytes()
 }
 
@@ -66,7 +66,7 @@ fn Wave::write_markers(
     let frame = (original - start).reinterpret_as_uint()
     write_u32(records, id, be)
     write_u32(records, frame, be)
-    records.write_bytes(b"data")
+    records.write_bytesview(b"data")
     write_u32(records, 0U, be)
     write_u32(records, 0U, be)
     write_u32(records, frame, be)
@@ -76,13 +76,13 @@ fn Wave::write_markers(
   // notes, original code pages and the ltxt purpose/language/text bytes.
   self.visit_annotations((p, items) => {
     let labels = @buffer.Buffer()
-    labels.write_bytes(b"adtl")
+    labels.write_bytesview(b"adtl")
     for item in items {
       let at = item.start
       let id = u32(p, at, be)
       guard retained.get(id) is Some(original) else { continue }
       let stop = at + item.length
-      labels.write_bytes(p[at - 8:at + 4])
+      labels.write_bytesview(p[at - 8:at + 4])
       if item.id == "ltxt" {
         let n = u32(p, at + 4, be).to_uint64()
         guard n <= (self.nframes - original).to_uint64() else {
@@ -93,9 +93,9 @@ fn Wave::write_markers(
           n.to_int().min(end - original).reinterpret_as_uint(),
           be,
         )
-        labels.write_bytes(p[at + 8:stop])
+        labels.write_bytesview(p[at + 8:stop])
       } else {
-        labels.write_bytes(p[at + 4:stop])
+        labels.write_bytesview(p[at + 4:stop])
       }
       if item.length % 2 != 0 {
         labels.write_byte(b'\x00')
@@ -125,7 +125,7 @@ fn Wave::write_loops(
   let entries = u32(p, 28, be).reinterpret_as_int()
   let aux = u32(p, 32, be).reinterpret_as_int()
   let out = @buffer.Buffer()
-  out.write_bytes(p[:28])
+  out.write_bytesview(p[:28])
   write_u32(out, loops.length().reinterpret_as_uint(), be)
   write_u32(out, aux.reinterpret_as_uint(), be)
   for loop_info in loops {
@@ -137,7 +137,7 @@ fn Wave::write_loops(
     write_u32(out, loop_info.play_count, be)
   }
   let aux_start = 36 + entries * 24
-  out.write_bytes(p[aux_start:aux_start + aux])
+  out.write_bytesview(p[aux_start:aux_start + aux])
   write_chunk(dest, "smpl", out.to_bytes(), be)
 }
 
@@ -190,13 +190,13 @@ pub fn Wave::slice(
     audio_size % 2UL
   let out = @buffer.Buffer()
   match self.kind {
-    Riff => out.write_bytes(b"RIFF")
-    Rifx => out.write_bytes(b"RIFX")
-    Rf64 => out.write_bytes(b"RF64")
-    Bw64 => out.write_bytes(b"BW64")
+    Riff => out.write_bytesview(b"RIFF")
+    Rifx => out.write_bytesview(b"RIFX")
+    Rf64 => out.write_bytesview(b"RF64")
+    Bw64 => out.write_bytesview(b"BW64")
   }
   write_u32(out, if ext { 0xffffffffU } else { size.to_uint() }, be)
-  out.write_bytes(b"WAVE")
+  out.write_bytesview(b"WAVE")
   if ext {
     let ds = @buffer.Buffer()
     ds.write_uint64_le(size)
@@ -205,14 +205,14 @@ pub fn Wave::slice(
     ds.write_uint_le(0U)
     write_chunk(out, "ds64", ds.to_bytes(), false)
   }
-  out.write_bytes(meta.to_bytes())
-  out.write_bytes(b"data")
+  out.write_bytesview(meta.to_bytes())
+  out.write_bytesview(b"data")
   write_u32(out, if ext { 0xffffffffU } else { audio_size.to_uint() }, be)
   let step = (65536 / self.fmt.block_align).max(1)
   let mut done = 0
   while done < count {
     let n = (count - done).min(step)
-    out.write_bytes(self.block(start + done, n))
+    out.write_bytesview(self.block(start + done, n))
     done += n
   }
   if audio_size % 2UL != 0UL {

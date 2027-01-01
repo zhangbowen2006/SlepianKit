@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/analysisio"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/analysisio"
 
 // Values
 pub fn analyze(String) -> String

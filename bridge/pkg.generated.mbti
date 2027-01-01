@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/bridge"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/bridge"
 
 // Values
 pub fn bin_value(Int32, Int32) -> Double

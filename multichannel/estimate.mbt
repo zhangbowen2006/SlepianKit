@@ -1,12 +1,12 @@
 ///|
 /// One-sided spectral density matrices in packed upper triangle order.
-pub struct SpectralMatrix {
-  priv nchan : Int32
-  priv bins : Int32
-  priv nfft : Int32
-  priv fs : Double
-  priv re : Array[Array[Double]]
-  priv im : Array[Array[Double]]
+struct SpectralMatrix {
+  nchan : Int32
+  bins : Int32
+  nfft : Int32
+  fs : Double
+  re : Array[Array[Double]]
+  im : Array[Array[Double]]
 }
 
 ///|

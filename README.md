@@ -1,6 +1,6 @@
 # SlepianKit · MoonBit 离线频谱分析库
 
-一段录音出现了两个峰，两路传感器是否同时测到了同一成分？一段潮位记录缺了几小时，还能直接分析哪些周期？SlepianKit 0.2.1 服务需要在 MoonBit 程序或离线浏览器中回答这类问题的开发者。库能从本地 WAVE 按区间读取多声道样本，根据采样时钟选择算法，返回有单位的功率密度、相干度或经过多重检验校正的谱线。数值核心只依赖 MoonBit 标准库。
+一段录音出现了两个峰，两路传感器是否同时测到了同一成分？一段潮位记录缺了几小时，还能直接分析哪些周期？SlepianKit 0.3.0 服务需要在 MoonBit 程序或离线浏览器中回答这类问题的开发者。库能从本地 WAVE 按区间读取多声道样本，根据采样时钟选择算法，返回有单位的功率密度、相干度或经过多重检验校正的谱线。数值核心只依赖 MoonBit 标准库。
 
 **直接试用。** 本地发行包内的 `web/lab.html` 可双击打开。选用实测潮位，分别运行完整记录与缺测分析，也可载入自己的未压缩 WAV 并选声道和时间范围。所有运算在浏览器内完成。使用源码时先运行 `python tools/build_lab.py` 生成页面。该实验台内嵌 MoonBit 编译出的 JavaScript，另一个单通道工作台 `web/viewer.html` 使用 WebAssembly。
 
@@ -30,7 +30,7 @@ moon run cmd/paired
 
 ## 在自己的程序中调用
 
-先将本库和应用放入同一个 MoonBit 工作区，在应用的模块依赖中声明 `local/slepiankit@0.2.1`，并在调用端的 `moon.pkg` 中导入 `"local/slepiankit" @mt`。运行 `python tools/consumer.py` 可看到一个独立模块对本库打包产物的消费验证。当前没有可供下载的 Mooncakes 正式版本。
+先将本库和应用放入同一个 MoonBit 工作区，在应用的模块依赖中声明 `zhangbowen2006/slepiankit@0.3.0`，并在调用端的 `moon.pkg` 中导入 `"zhangbowen2006/slepiankit" @mt`。运行 `python tools/consumer.py` 可看到一个独立模块对本库打包产物的消费验证。当前没有可供下载的 Mooncakes 正式版本。
 
 ```moonbit
 let windows = @mt.dpss(8, 1.5, 2)

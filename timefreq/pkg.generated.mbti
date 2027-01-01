@@ -1,8 +1,8 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/timefreq"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/timefreq"
 
 import {
-  "local/slepiankit/transform",
+  "zhangbowen2006/slepiankit/transform",
 }
 
 // Values
@@ -34,9 +34,7 @@ pub(all) enum Padding {
   Reflect
 }
 
-pub struct Plan {
-  // private fields
-}
+type Plan
 pub fn Plan::analyze(Self, Array[Double], Padding) -> Array[Slice] raise FrameError
 pub fn Plan::apply_gains(Self, Slice, Array[Double]) -> Slice raise FrameError
 pub fn Plan::density(Self, Slice) -> Array[Double] raise FrameError

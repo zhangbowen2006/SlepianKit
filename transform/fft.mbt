@@ -157,15 +157,15 @@ fn cis(turns : Double) -> (Double, Double) {
 ///|
 /// A prepared unit-circle chirp transform. Stores the FFT of the convolution
 /// kernel. Executions use private scratch to allow sharing an immutable plan.
-pub struct ZoomPlan {
-  priv n : Int32
-  priv bins : Int32
-  priv size : Int32
-  priv start_hz : Double
-  priv step_hz : Double
-  priv pre : ComplexBins
-  priv post : ComplexBins
-  priv kernel : ComplexBins
+struct ZoomPlan {
+  n : Int32
+  bins : Int32
+  size : Int32
+  start_hz : Double
+  step_hz : Double
+  pre : ComplexBins
+  post : ComplexBins
+  kernel : ComplexBins
 }
 
 ///|
@@ -269,9 +269,9 @@ pub fn ZoomPlan::apply(
 }
 
 ///|
-pub struct FourierPlan {
-  priv n : Int32
-  priv zoom : ZoomPlan?
+struct FourierPlan {
+  n : Int32
+  zoom : ZoomPlan?
 }
 
 ///|

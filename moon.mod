@@ -1,8 +1,10 @@
-name = "local/slepiankit"
+name = "zhangbowen2006/slepiankit"
 
-version = "0.2.1"
+version = "0.3.0"
 
 license = "MIT"
+
+repository = "https://github.com/zhangbowen2006/SlepianKit"
 
 readme = "README.md"
 

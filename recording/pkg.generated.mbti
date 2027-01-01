@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/recording"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/recording"
 
 // Values
 pub fn align_broadcast(Wave, Wave) -> Overlap? raise WaveError
@@ -65,12 +65,13 @@ pub(all) enum ClipPolicy {
   Saturate
 }
 
+#derive(Eq)
 pub(all) enum Container {
   Riff
   Rifx
   Rf64
   Bw64
-} derive(Eq)
+}
 pub fn Container::equal(Self, Self) -> Bool
 pub fn Container::not_equal(Self, Self) -> Bool
 
@@ -82,10 +83,11 @@ pub(all) struct CuePoint {
   region_frames : Int32?
 }
 
+#derive(Eq)
 pub(all) enum Encoding {
   IntegerPCM
   IEEEFloat
-} derive(Eq)
+}
 pub fn Encoding::equal(Self, Self) -> Bool
 pub fn Encoding::not_equal(Self, Self) -> Bool
 
@@ -109,9 +111,7 @@ pub(all) struct SampleLoop {
   play_count : UInt32
 }
 
-pub struct Wave {
-  // private fields
-}
+type Wave
 pub fn Wave::broadcast(Self) -> Broadcast? raise WaveError
 pub fn Wave::channel_stats(Self, Int32, Int32, Int32) -> ChannelStats raise WaveError
 pub fn Wave::chunks(Self) -> Array[ChunkRef]
@@ -146,15 +146,11 @@ pub(all) struct WaveWindow {
   channels : Array[Array[Double]]
 }
 
-pub struct WaveWriter {
-  // private fields
-}
+type WaveWriter
 pub fn WaveWriter::append(Self, Array[Array[Double]]) -> Unit raise WaveError
 pub fn WaveWriter::finish(Self) -> Int64 raise WaveError
 
-pub struct WindowReader {
-  // private fields
-}
+type WindowReader
 pub fn WindowReader::next(Self) -> WaveWindow? raise WaveError
 
 // Type aliases

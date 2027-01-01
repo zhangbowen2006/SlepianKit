@@ -12,12 +12,12 @@ pub(all) enum Edge {
 }
 
 ///|
-pub struct Converter {
-  priv up : Int32
-  priv down : Int32
-  priv coefficients : Array[Double]
-  priv phases : Array[Array[Double]]
-  priv radius : Int32
+struct Converter {
+  up : Int32
+  down : Int32
+  coefficients : Array[Double]
+  phases : Array[Array[Double]]
+  radius : Int32
 }
 
 ///|
@@ -249,12 +249,12 @@ pub(all) struct SampleBatch {
 /// Streaming conversion with zero extension, a fixed input ring, and
 /// bounded lookahead. flush() emits the same right boundary as apply(Silence).
 /// After flush no more input is accepted until reset().
-pub struct Stream {
-  priv filter : Converter
-  priv ring : Array[Double]
-  priv mut input_count : Int64
-  priv mut output_count : Int64
-  priv mut ended : Bool
+struct Stream {
+  filter : Converter
+  ring : Array[Double]
+  mut input_count : Int64
+  mut output_count : Int64
+  mut ended : Bool
 }
 
 ///|

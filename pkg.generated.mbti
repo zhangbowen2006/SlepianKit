@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit"
 
 // Values
 pub fn cross_spectrum(Array[Double], Array[Double], Double, Tapers, Int32, demean? : Bool) -> CrossSpectrum raise MTError
@@ -54,9 +54,7 @@ pub(all) struct Frame {
   spectrum : Spectrum
 }
 
-pub struct Monitor {
-  // private fields
-}
+type Monitor
 pub fn Monitor::push(Self, Double) -> Frame? raise MTError
 pub fn Monitor::reset(Self) -> Unit
 pub fn Monitor::sample_count(Self) -> Int64

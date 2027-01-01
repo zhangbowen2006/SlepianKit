@@ -1,4 +1,4 @@
 import {
-  "local/slepiankit" @mt,
-  "local/slepiankit/recording" @rec,
+  "zhangbowen2006/slepiankit" @mt,
+  "zhangbowen2006/slepiankit/recording" @rec,
 }

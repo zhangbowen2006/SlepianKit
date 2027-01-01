@@ -19,7 +19,7 @@ node tools/recording_cli.mjs --spectrum stereo.wav 0 65536 0 1024 512 3 5 2048 1
 
 ## MoonBit 接口
 
-导入 `local/slepiankit/recording` 与 `local/slepiankit/recording/analysis`。核心 API 不依赖 Node.js 或文件系统。
+导入 `zhangbowen2006/slepiankit/recording` 与 `zhangbowen2006/slepiankit/recording/analysis`。核心 API 不依赖 Node.js 或文件系统。
 
 ```moonbit
 let w = @recording.open_wave(bytes)

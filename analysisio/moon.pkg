@@ -1,17 +1,15 @@
 import {
   "moonbitlang/core/json",
-  "local/slepiankit" @mt,
-  "local/slepiankit/inference" @inf,
-  "local/slepiankit/irregular" @ir,
-  "local/slepiankit/multichannel" @mc,
-  "local/slepiankit/timefreq" @st,
-  "local/slepiankit/resample" @rs,
+  "zhangbowen2006/slepiankit" @mt,
+  "zhangbowen2006/slepiankit/inference" @inf,
+  "zhangbowen2006/slepiankit/irregular" @ir,
+  "zhangbowen2006/slepiankit/multichannel" @mc,
+  "zhangbowen2006/slepiankit/timefreq" @st,
+  "zhangbowen2006/slepiankit/resample" @rs,
 }
 
 pkgtype(kind: "foreign_library")
 
 options(
-  link: {
-    "js": { "exports": [ "analyze", "check_recording_job" ], "format": "esm" },
-  },
+  link: { "js": { "format": "esm" } },
 )

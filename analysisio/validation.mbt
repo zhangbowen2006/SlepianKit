@@ -107,6 +107,7 @@ fn error_message(e : Error) -> String {
 /// Check the raw JSON envelope before a file host expands a recording into
 /// samples and a rate. Returns an empty string on success or an explanation.
 /// The host remains responsible for file access and descriptor value bounds.
+#export_name("check_recording_job")
 pub fn check_recording_job(request : String) -> String {
   let (_, obj) = parse_job(request, true) catch { e => return error_message(e) }
   guard obj.get("recording") is Some(Object(source)) else {

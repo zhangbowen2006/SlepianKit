@@ -275,14 +275,14 @@ pub(all) struct WaveWindow {
 }
 
 ///|
-pub struct WindowReader {
-  priv wave : Wave
-  priv selected : Array[Int32]
-  priv width : Int32
-  priv hop : Int32
-  priv stop : Int32
-  priv partial : Bool
-  priv mut pos : Int32
+struct WindowReader {
+  wave : Wave
+  selected : Array[Int32]
+  width : Int32
+  hop : Int32
+  stop : Int32
+  partial : Bool
+  mut pos : Int32
 }
 
 ///|

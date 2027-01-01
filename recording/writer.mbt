@@ -7,15 +7,15 @@ pub(all) enum ClipPolicy {
 }
 
 ///|
-pub struct WaveWriter {
-  priv fmt : WaveFormat
-  priv kind : Container
-  priv send : (Bytes) -> Bool
-  priv expected : Int32
-  priv clip : ClipPolicy
-  priv mut received : Int32
-  priv mut clipped : Int64
-  priv mut state : Int32
+struct WaveWriter {
+  fmt : WaveFormat
+  kind : Container
+  send : (Bytes) -> Bool
+  expected : Int32
+  clip : ClipPolicy
+  mut received : Int32
+  mut clipped : Int64
+  mut state : Int32
 }
 
 ///|
@@ -61,7 +61,7 @@ fn writer_format(
     write_u32(p, code.reinterpret_as_uint(), be)
     write_u16(p, 0, be)
     write_u16(p, 16, be)
-    p.write_bytes(b"\x80\x00\x00\xaa\x00\x38\x9b\x71")
+    p.write_bytesview(b"\x80\x00\x00\xaa\x00\x38\x9b\x71")
   } else if encoding == IEEEFloat {
     write_u16(p, 0, be)
   }
@@ -124,7 +124,7 @@ pub fn begin_writer(
     },
   )
   write_u32(header, if ext { 0xffffffffU } else { total.to_uint() }, be)
-  header.write_bytes(b"WAVE")
+  header.write_bytesview(b"WAVE")
   if ext {
     let sizes = @buffer.Buffer()
     sizes.write_uint64_le(total)
@@ -139,8 +139,8 @@ pub fn begin_writer(
     sizes.write_uint_le(0U)
     write_chunk(header, "ds64", sizes.to_bytes(), false)
   }
-  header.write_bytes(chunks.to_bytes())
-  header.write_bytes(b"data")
+  header.write_bytesview(chunks.to_bytes())
+  header.write_bytesview(b"data")
   write_u32(header, if ext { 0xffffffffU } else { data_size.to_uint() }, be)
   guard sink(header.to_bytes()) else {
     raise SourceError("output rejected WAVE header")

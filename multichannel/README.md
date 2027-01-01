@@ -4,7 +4,7 @@
 
 ## 用法
 
-在 `moon.pkg` 中导入根包和 `local/slepiankit/multichannel`（下例别名分别为 `@mt`、`@mc`）。调用均返回数值或抛出结构化异常。
+在 `moon.pkg` 中导入根包和 `zhangbowen2006/slepiankit/multichannel`（下例别名分别为 `@mt`、`@mc`）。调用均返回数值或抛出结构化异常。
 
 ```moonbit
 let windows = @mt.dpss(256, 3.5, 6)

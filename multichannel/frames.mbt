@@ -2,10 +2,10 @@
 /// Pointwise weighted online mean of frame spectra on one identical grid.
 /// Frame weights are user-supplied (e.g. duration or quality); no statistical
 /// independence of overlapping frames is implied.
-pub struct MatrixAverage {
-  priv mut data : SpectralMatrix?
-  priv mut weight : Double
-  priv mut count : Int64
+struct MatrixAverage {
+  mut data : SpectralMatrix?
+  mut weight : Double
+  mut count : Int64
 }
 
 ///|

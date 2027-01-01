@@ -1,5 +1,5 @@
-// Generated using `moon info`, DON'T EDIT IT
-package "local/slepiankit/irregular"
+// Generated file, DON'T EDIT IT
+package "zhangbowen2006/slepiankit/irregular"
 
 // Values
 pub fn align_clocks(Array[Array[Double]], Double, Double, Double, Double) -> Alignment raise PeriodError
@@ -78,9 +78,7 @@ pub(all) struct Periodogram {
   best_bin : Int32?
 }
 
-pub struct Series {
-  // private fields
-}
+type Series
 pub fn Series::count(Self) -> Int32
 pub fn Series::epoch(Self) -> Double
 pub fn Series::fit(Self, Double, harmonics? : Int32, baseline? : Baseline, tolerance? : Double) -> Fit raise PeriodError
