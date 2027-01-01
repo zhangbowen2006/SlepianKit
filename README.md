@@ -1,85 +1,96 @@
-# SlepianKit · MoonBit 离线频谱分析库
+# SlepianKit 0.3.0 · MoonBit 多通道频谱分析
 
-一段录音出现了两个峰，两路传感器是否同时测到了同一成分？一段潮位记录缺了几小时，还能直接分析哪些周期？SlepianKit 0.3.0 服务需要在 MoonBit 程序或离线浏览器中回答这类问题的开发者。库能从本地 WAVE 按区间读取多声道样本，根据采样时钟选择算法，返回有单位的功率密度、相干度或经过多重检验校正的谱线。数值核心只依赖 MoonBit 标准库。
+海上浮标每十分钟上报一次风速、气压和气温。三个月里缺了 73 个时刻，另有 17 行读数不完整。把剩余数据直接拼接会改变时间间隔，分别清理各列还可能把不同时刻的读数配成一对。SlepianKit 按原始时钟逐块审计三路信号，只对所有通道都连续有效的完整窗口计算复谱矩阵，同时给出拒绝原因和位置。
 
-**直接试用。** 本地发行包内的 `web/lab.html` 可双击打开。选用实测潮位，分别运行完整记录与缺测分析，也可载入自己的未压缩 WAV 并选声道和时间范围。所有运算在浏览器内完成。使用源码时先运行 `python tools/build_lab.py` 生成页面。该实验台内嵌 MoonBit 编译出的 JavaScript，另一个单通道工作台 `web/viewer.html` 使用 WebAssembly。
+**[下载单文件演示](https://github.com/zhangbowen2006/SlepianKit/releases/download/v0.3.0/SlepianKit-0.3.0-stream.html)**，保存后用 Chromium 断网打开。选择 37 行或 256 行分块，核对 154 个有效窗、47 个拒绝窗，展开异常记录核对 UTC 时间，导出 JSON。页面自带季度观测和 MoonBit 编译的计算程序。
 
-| 任务 | 实现 | 可复核的结果 |
-|---|---|---|
-| 从现场录音截取、校准并分析两路信号 | [WAVE 读写与频谱分析](recording/README.md)，支持 RIFF、RIFX、RF64 和 BW64 的未压缩样本 | [与 SciPy 录音样本及 CSD 的对照](docs/recording-results.json) |
-| 区分持续窄带谱线和宽峰，量化估计误差 | [多窗推断](inference/README.md)，支持 Thomson F 检验、Holm 校正、留一窗区间及谐波联合拟合 | [NOAA 实测与独立统计对照](docs/inference-results.json) |
-| 评估两路信号的相关性是否受第三路共同输入影响 | [多通道谱矩阵](multichannel/README.md)，支持频带积分、条件相干、传递函数和模态分解 | [矩阵、相位和特征值的逐项对照](docs/multichannel-results.json) |
-| 对不规则时间戳估计周期，或按可对齐的连续段比较多个时钟 | [时间序列与时钟接口](irregular/pkg.generated.mbti)，支持浮动基线、线性漂移和加权拟合 | [缺测潮位及独立算法对照](docs/signal-results.json)、[跨包实测](docs/integration-results.json) |
-| 跟踪随时间移动的谱峰，或在改变采样率前抑制混叠 | [STFT、逆变换和 Welch](timefreq/pkg.generated.mbti)、[多相重采样](resample/pkg.generated.mbti)、[任意长度 FFT](transform/pkg.generated.mbti) | [与 NumPy 和 SciPy 的逐点对照](docs/signal-results.json) |
+[发行包与完整回执](https://github.com/zhangbowen2006/SlepianKit/releases/tag/v0.3.0) · [验收清单](docs/ACCEPTANCE.md) · [工作流](https://github.com/zhangbowen2006/SlepianKit/actions/workflows/verify.yml) · [分块 API](pipeline/README.md) · [数据来源与许可](THIRD_PARTY.md)
 
-[本地评审指南](docs/RELEASE.md)包含三个有预期输出的复验场景和从干净源码交付的方法。[操作指南](docs/OPERATIONS.md)包含命令行输入、单位和可重放示例。[验收记录](docs/ACCEPTANCE.md)区分已验证的部署环境与尚未验证的部分。[规模统计](docs/CODE-SIZE.md)给出初版和新版的同口径结果。
+## 在自己的 MoonBit 应用里使用
 
-## 五分钟跑起来
-
-安装 [MoonBit 工具链](https://www.moonbitlang.cn/download/)，进入本项目目录，执行以下命令。运行这两个示例不需要 Python 或第三方包。
+库只依赖 MoonBit 标准库。已验证工具链为 **1.0.0-rc3+59b6157b9**，运行目标为 JS、Wasm、Wasm GC。在应用根目录执行安装命令，向调用包的 `moon.pkg` 添加下列导入。
 
 ```sh
-moon test --target wasm-gc --deny-warn
-moon run cmd/demo
-moon run cmd/paired
+moon add zhangbowen2006/slepiankit@0.3.0
 ```
-
-第一个示例回放模拟的振动信号。输入为 256 Hz 等间隔采样，两个分量位于 24 Hz 和 80 Hz，后者在途中增强。四帧的 70–91 Hz 频带功率约为 0.0112、0.0583、0.1922、0.2443，而 15–34 Hz 频带保持在 0.499 附近。两个重叠帧跨过幅度变化，因此读数逐步过渡。
-
-第二个示例对两路同步信号求复互谱。24 Hz 的已知相位差为 −0.6 rad；输出的相位约 −0.584 rad，相干度约 0.998。80 Hz 只加在第一路，这次模拟得到相干度约 0.138。单次读数不能用作因果或故障判断。
-
-## 在自己的程序中调用
-
-先将本库和应用放入同一个 MoonBit 工作区，在应用的模块依赖中声明 `zhangbowen2006/slepiankit@0.3.0`，并在调用端的 `moon.pkg` 中导入 `"zhangbowen2006/slepiankit" @mt`。运行 `python tools/consumer.py` 可看到一个独立模块对本库打包产物的消费验证。当前没有可供下载的 Mooncakes 正式版本。
 
 ```moonbit
-let windows = @mt.dpss(8, 1.5, 2)
-let data = [1.0, 0.0, -1.0, 0.0, 1.0, 0.0, -1.0, 0.0]
-let s = @mt.estimate(data, 8.0, windows, 16, Eigen)
-let power = s.band_power(0.0, 4.0)
+import {
+  "zhangbowen2006/slepiankit/pipeline" @pipe,
+} for "test"
 ```
 
-以上调用放在允许抛出 `@mt.MTError` 的函数或测试中。频率和输入采样率使用同一时间基准。如果输入以 g 计、采样率以 Hz 计，则密度单位是 g²/Hz，积分后为 g²。完整的类型签名见 [公开接口](pkg.generated.mbti)。
+将以下代码保存为 `stream_test.mbt`，运行 `moon test --target wasm-gc`。两路合成信号的幅度比为 2，故第 2 格功率比应为 4。这个用例也在[独立包消费测试](tools/consumer.py)中运行。
 
-| 入口 | 传入 | 取回 |
-|---|---|---|
-| `dpss` | 窗长 N、时间半带宽积 NW、窗数 K | 可复用的单位能量窗组及各窗在目标频带内的能量比例 |
-| `estimate` | 样本、采样率、窗组、FFT 长度和合并方式 | 单边功率谱、各点近似自由度、自适应迭代状态 |
-| `monitor`、`push`、`reset` | 窗长、步长及逐点输入 | 带原始起点的完整帧；中断后可丢弃残帧重新起算 |
-| `cross_spectrum` | 两组同时钟样本，至少两个有效窗 | 复互谱实部、虚部及幅值平方相干度；零功率处为 None |
-| `band_power` | 频带下界、上界 | 对落入频带的离散谱线求和后乘以频率间距 |
+```moonbit
+test "two overlapping windows" {
+  let x = [1.0, 0.5, -1.0, 0.0, 0.5, 0.0, -0.5, 0.0, 1.0, 0.5, -1.0, 0.0]
+  let y = x.map(value => 2.0 * value)
+  let p = @pipe.open_stream(2, 16.0, 8, 4, 8, 2.0, 3, max_block=12)
+  p.push_ticks(0L, [x, y])
+  let r = p.finish()
+  assert_eq(r.report.accepted, 2L)
+  guard r.spectrum is Some(s) else { fail("missing spectrum") }
+  let pair = s.pair(2, 0, 1)
+  assert_true((pair.auto_y / pair.auto_x - 4.0).abs() < 1.0e-12)
+}
+```
 
-## 在浏览器中处理自己的数据
+## 从源码复现三个场景
 
-从源码构建需要 MoonBit 和 Python 3。生成的单个 HTML 可双击离线运行，浏览器中不加载 Python、Node.js、WASI 或远程服务。
+在仓库根目录运行。准备 Python 3.13、Node.js 24 和 Windows 或 Linux x86-64。第一步下载并校验[锁定的 SDK 和标准库](docs/TOOLCHAIN.md)，之后 `--offline` 只禁止启动器再次下载 SDK。三个场景均使用随库输入或本地生成的文件。
 
 ```sh
-python tools/build_wasm.py
-python tools/build_viewer.py
+python tools/toolchain.py
+python tools/toolchain.py --offline -- moon build --release --target js --deny-warn
 ```
 
-打开 `web/viewer.html`，选择内置回放或导入一列等间隔测量值。确认采样率后查看频谱，再导出逐频点结果。批处理或二次开发可使用 [Wasm 适配器](web/engine.mjs)。一个配置持有一个独立 Wasm 实例，反复调用同一配置可复用已经求出的窗组。
+### 1. 浮标遥测中断后，哪些窗口仍可参与估计
 
-## 验证与选题依据
+```sh
+node tools/stream.mjs examples/ndbc-41001-2023-q2.csv --fs 0.0016666666666666668 --epoch 1680307200 --frame 256 --hop 64 --nfft 256 --nw 2.5 --k 4 --block 37 --expected-ticks 13104
+```
 
-| 想验证的事 | 证据 |
+[NOAA NDBC 41001 实测](docs/stream-observations.md)覆盖 2023 年第二季度的 13,031 行。输出 `report.accepted=154`、`rejected_gap=15`、`rejected_invalid=32`、`tail=48`，六对自谱及互谱各 129 格。把 `--block` 改成 1、256 或 1021，谱值逐项相等。安装数值依赖后可运行 `python tools/toolchain.py --offline -- python tools/stream_oracle.py`，用独立 NumPy 时间轴和 SciPy DPSS、CSD 核对每次输出的 1,548 个标量。[误差、耗时与峰值内存](docs/stream-results.json)按块大小列出。
+
+### 2. 检测采集时钟和坏值，安全中止或收尾
+
+```sh
+python tools/toolchain.py --offline -- python tools/stream_host_test.py
+python tools/toolchain.py --offline -- moon test pipeline --target wasm-gc --deny-warn
+```
+
+合成记录在第 8 格缺行、第 13 格时间偏移、第 21 格缺值。分块大小 1、5、32 均只保留起点 0 和 24，拒绝 5 个窗。另有 14 个非法输入任务必须失败。[命令行记录](docs/stream-host-results.json)与 [8 项库测试](pipeline/stream_wbtest.mbt)分别覆盖文件解析和流状态，包括零功率、截断后续传、取消、超长缺口及容量上限。
+
+### 3. 从大文件读取传感器区间
+
+```sh
+python tools/toolchain.py --offline -- python tools/large_wave_check.py
+```
+
+要求本地文件系统支持稀疏文件。分别在 RF64、BW64 双声道 PCM16 **合成稀疏文件**上跨越 4 GiB 检查 512 帧，逐位核对 32 帧截取结果，并拒绝越界读取。场景 2 的 `push_wave` 测试另在三声道 RF64 小样上交换声道顺序、分块并跳过缺口，与批处理复谱逐格比较。两项检查的输入规模和用途不同。
+
+## 完整验证与其他入口
+
+```sh
+python -m pip install -r requirements-dev.txt -r requirements-browser.txt
+python -m playwright install chromium
+python tools/toolchain.py --offline -- python tools/verify.py --browser --large-wave --report _build/acceptance/summary.json --receipts _build/acceptance
+```
+
+[复验与交付说明](docs/RELEASE.md)说明如何核对源码、安装归档及公开注册表版本。`web/stream.html` 用于浮标回放，`web/lab.html` 用于 NOAA 384 小时潮位及本地 WAV，`web/viewer.html` 用于单列观测。三页由上述命令生成，下载发行包也可直接打开。
+
+| 开发任务 | 调用入口 |
 |---|---|
-| 特征窗、浓集率和每个频点是否算对 | [SciPy 差分结果](docs/oracle-results.json)，含零信号、奇数长度、32 窗和 8192 点用例 |
-| 复互谱方向、端点和无定义值是否正确 | [独立 SciPy CSD 对照](docs/cross-results.json) |
-| 能否读取真实观测，且不混淆数据单位 | [NOAA 逐小时水位回放](docs/noaa.md)，384 条公开实测，经时钟检查与全频点对照 |
-| 多窗法相对其他估计器有何代价 | [受控方差与谱线宽度实验](docs/tradeoff-results.json)，含 Hann 单窗、Welch 和多窗法 |
-| 算法、资源上限及部署差异 | [数值与部署设计](docs/DESIGN.md)、[相邻实现与出处](docs/ORIGIN.md) |
-| 本机关联命令及正式提交缺口 | [本地验收记录](docs/ACCEPTANCE.md)、[当期规则核对](docs/CONTEST.md) |
+| 计算单边功率密度、频带积分和复互谱 | [DPSS 与多窗估计](pkg.generated.mbti)及[数值设计](docs/DESIGN.md) |
+| 比较多通道相关性和条件相干，辨认窄带谱线 | [谱矩阵](multichannel/README.md)、[Thomson 检验与不确定度](inference/README.md) |
+| 读取仪器文件、对齐时钟或处理不规则采样 | [WAVE 区间读写](recording/README.md)、[时间戳拟合](irregular/pkg.generated.mbti)、[命令行](docs/OPERATIONS.md) |
+| 跟踪谱峰、转换采样率 | [时频变换](timefreq/pkg.generated.mbti)、[多相重采样](resample/pkg.generated.mbti) |
 
-完整本地复验还需要 Node.js 及 Python 数值库。推荐在虚拟环境内安装测试依赖。
+## 一月新增与适用边界
 
-```sh
-python -m pip install -r requirements-dev.txt
-python tools/verify.py
-```
+十二月 [0.2.1](https://github.com/zhangbowen2006/SlepianKit/tree/6b987c8f0b8fc436f9cb90d45d675c586d29f41c) 的 7,725 行属于既有工作。它已有 DPSS、批量谱矩阵、时钟审计和 WAVE 区间读取。一月新增 [跨块状态与质量报告](pipeline/stream.mbt)、[文件入口](tools/stream.mjs)、[独立季度对照](tools/stream_oracle.py)、断网回放及可逐文件核验的发布流程。[比较本期代码](https://github.com/zhangbowen2006/SlepianKit/compare/6b987c8...v0.3.0) · [生态比较与参赛规则](docs/JANUARY-RULES.md)
 
-## 使用边界
+适合共享标称时间格的 2–32 路信号。一个通道失效会拒绝整个同步窗，缺测集中在特定天气时可能产生选择偏差。实测按发布时刻对齐，各传感器的平均周期可能不同。缓冲上限约束库保留的采样帧，宿主输入、临时变换数组与运行时内存另计。尚未验证硬实时、Native 运行或其他浏览器。谱峰和相干度不能证明因果关系。
 
-原始单通道多窗入口支持 2–8192 点、最多 32 个窗，FFT 长度须为不小于窗长的 2 的幂且最多 65536。该入口要求有限、等间隔的采样。其他入口各有自己的约束，例如 Welch 支持奇数 FFT 长度。对非等间隔的观测，使用实际时间戳拟合。多时钟对齐只取满足容差的共有采样，重采样需显式调用。流式处理按完整帧计算，会分配工作缓冲区，未验证硬实时性。补零不能提高观测时长所决定的频率分辨能力。频带内的相关性不代表因果，短记录也不足以识别所有相邻分潮。
-
-源代码采用 [MIT 许可证](LICENSE)。实测数据、数学依据及参考实现的出处见 [来源说明](docs/ORIGIN.md)。
+源码采用 [MIT](LICENSE)。[实现依据和 AI 辅助说明](docs/ORIGIN.md)与[第三方声明](THIRD_PARTY.md)分别列出算法、观测来源和再分发条款。

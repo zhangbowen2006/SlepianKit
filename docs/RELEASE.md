@@ -1,41 +1,37 @@
-# 本地评审与交付
+# 复验 SlepianKit 0.3.0
 
-从完整项目压缩包展开后，双击 `web/lab.html`。如果只想验证 MoonBit 包导入，保留发行目录中单独提供的模块 ZIP。二者的用途不同；只有模块 ZIP 能直接交给下面的 `--archive` 参数。
+[发布页](https://github.com/zhangbowen2006/SlepianKit/releases/tag/v0.3.0)提供单文件 HTML、完整源码和离线页面 ZIP、MoonBit 模块 ZIP、命令报告和校验值。下载 `SlepianKit-0.3.0-stream.html` 后直接用 Chromium 打开。`SlepianKit-0.3.0.zip` 内含 `web/`、`evidence/` 与 `history.bundle`。GitHub 自动生成的 Source code 仅含受版本控制的文件。
 
-## 三项可独立核对的结果
+## 从源码复验
 
-| 输入和操作 | 可以看到的结果 | 复验入口 |
-|---|---|---|
-| 384 条 NOAA UTC 逐小时潮位，按给定规则拿掉 22 条，保留原来的时间戳 | 半日潮带的最强候选约为 1.9425 周期/日。换回完整观测及多窗算法，半日潮带的密度峰在 1.91015625 周期/日。两个峰对应不同输入和估计量。 | 实验台选择潮位并切换模式。[数据单位及来源](noaa.md) |
-| 合成的 RF64、BW64 立体声文件，每个文件逻辑长度超过 4 GiB，已知尾部的样本值 | 能跨过 4 GiB 位置读双声道并按原字节导出最后 32 帧。超出结尾的取样被拒绝。文件系统会为中间无数据的区段保留空洞，实验不用写满 4 GiB。 | `python tools/large_wave_check.py`；另有[上游兼容样本与标记验证](recording-results.json)。 |
-| 不规则时钟、主频正好落在频带端点、有静音段的录音 | 时间戳不被自动补齐；上界格点可被跟踪，静音帧的频率为 null。将 FFT 长度写成 7.9 或同时写两次 start 字段，会收到输入错误。 | [案例与输入契约](OPERATIONS.md)、[频率结果对照](signal-results.json)、[端到端记录](integration-results.json) |
-
-## 从干净的源码重建
-
-开发机需要 Git、MoonBit、Python、Node.js。数值对照依赖 `requirements-dev.txt`，两项离线界面测试另需 `requirements-browser.txt` 和已安装的 Chromium。大文件测试要求文件系统支持稀疏文件，不支持时会明确报错。只使用前三个数值后端不需要安装 MSVC。
+要求 Git、Python 3.13、Node.js 24、Windows 或 Linux x86-64 和支持稀疏文件的本地磁盘。使用 Git 仓库时先检出 `v0.3.0`。完整交付包也可用 `git clone -b main history.bundle ../SlepianKit-history` 恢复生成时的提交和父历史。离线页面本身不依赖开发环境。
 
 ```sh
+python tools/toolchain.py
 python -m pip install -r requirements-dev.txt -r requirements-browser.txt
 python -m playwright install chromium
-python tools/verify.py --browser --large-wave --report _build/acceptance/summary.json --receipts _build/acceptance
+python tools/toolchain.py --offline -- python tools/verify.py --browser --large-wave --report _build/acceptance/summary.json --receipts _build/acceptance
 ```
 
-对一个带历史、状态干净的本地仓库，还可以从当前提交重新生成可交付文件，目标目录应为空。若手头只有解压的文件，包内的 `history.bundle` 可用 `git clone -b main history.bundle ../SlepianKit-history` 恢复本次交付的仓库。
+用 `summary.json` 查看每条命令的退出码、耗时和测试数。`--receipts` 同时保留每个独立程序的 JSON 和 `consumer.zip`。有 Git 历史时，以下命令核对模块内每个路径与当前提交的原始字节。仅排除 Git 配置、CI、`.moonignore` 及两份十二月本地回执，完整清单写入报告。出现额外文件、漏项、重复成员或内容变化都会失败。
 
 ```sh
-python tools/release_local.py --output _build/releases/review --browser --large-wave
+python tools/verify_package.py _build/acceptance/consumer.zip --report _build/acceptance/package-content.json
+python tools/toolchain.py --offline -- python tools/consumer.py --registry zhangbowen2006/slepiankit@0.3.0 --archive _build/acceptance/consumer.zip --save-archive _build/acceptance/registry.zip --report _build/acceptance/registry.json
 ```
 
-该命令用 `git archive HEAD` 写出一个没有构建缓存和 Git 元数据的源码目录，在其中从头编译、测试、打开离线页面，随后打包。从已保存的模块 ZIP 再创建一个独立消费工程，在三个后端运行公开 API 测试。交付目录内有源码与演示 ZIP、MoonBit 模块 ZIP、单文件实验台和 `release.json`。JSON 包含所用提交、源码规模、命令执行结果和各文件的 SHA-256。完整项目包内的 `evidence/` 是此次从干净目录运行取得的原始报告。
+第二条需要联网，使用空白注册表缓存和独立工程。检查 `source_kind=registry`、`workspace_member=false`、`same_files=true`、三个后端各 14 个公开 API 测试。`same_zip_bytes` 另外检查整个压缩包的 SHA-256。文件内容相同也可能因打包元数据不同而得到不同的压缩包摘要，需按两项分别核对。[锁定版本与安装原理](TOOLCHAIN.md)说明每一步的环境。
 
-单独复验交付的模块 ZIP（按实际路径替换下面的文件名）：
+## 重做完整离线交付
+
+在干净 Git 仓库上选择不存在或为空的输出目录。
 
 ```sh
-python tools/consumer.py --archive local-slepiankit-0.2.1.zip
+python tools/toolchain.py --offline -- python tools/release_local.py --browser --large-wave --output _build/releases/review
 ```
 
-## 正式参赛的边界
+脚本从 `git archive HEAD` 解出新目录，重跑完整验证，按提交逐文件核验模块，随后从保存的 ZIP 再安装一次。`release.json` 记录 `revision`、`package_content`、`tests`、`separately_reinstalled` 和文件摘要。解包后没有 `.git`，因此 `tests.checkout` 为空，源提交写入 `tests.archive_revision`。在 GitHub 上运行的验收保留相应 `checkout.sha`。完整演示包包含机器实测耗时，重复构建该包的 SHA-256 可以变化。
 
-这次按 README 的可运行场景检查。选手确认尚无申报书，因此没有核对过一份已经提交的功能承诺。当前本地命名空间为 `local/slepiankit`，没有关联公开远端，也没有在注册表上架。真实归档的本地安装测试不能证明远端包可安装。
+## 证据边界
 
-正式提交前，选手需要理解和说明技术路线与 AI 辅助范围，亲自撰写材料，并在自己有权使用的账号下公开真实历史、核对远端 CI、发布正确命名空间的包。公开进展与作者关系应据实陈述。本地复核按照[当期赛事信息](CONTEST.md)进行，最终以主办方审核为准。
+[十二月交付记录](https://github.com/zhangbowen2006/SlepianKit/blob/6b987c8/docs/RELEASE.md)及 `docs/local-run.json`、`docs/consumer-results.json` 等旧快照保留作历史比较。判断 0.3.0 请以本次发布附带的 `release.json`、`registry.json` 和对应 SHA 的 CI 回执为准。正式申报与验收由参赛者根据[当期条件](JANUARY-RULES.md)自行办理。
