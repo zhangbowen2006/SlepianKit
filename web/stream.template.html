@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data: blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>浮标观测 · 多通道频谱 | SlepianKit</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132b39;--muted:#516877;--line:#d9e4e6;--aqua:#00776e;--amber:#a6560c;--paper:#fff}
+body{margin:0;color:var(--ink);background:#f0f5f5;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main,.bar{width:min(1120px,94%);margin:auto}
+header{background:#112b3a;color:#fff}
+.bar,.controls,.pairrow,.row,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar,.row,.pairrow{justify-content:space-between}
+.bar{min-height:59px;padding:10px 0}
+.brand{font:650 21px/1.2 'Segoe UI',sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.brand i{width:4px;height:25px;background:#77d7c1;box-shadow:-7px 5px #77d7c1,7px -5px #77d7c1;transform:scaleY(.7);margin:0 8px}
+.bar small{color:#b8dfdc}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.04em}
+h2{font-size:18px}
+.intro{margin:26px 0 19px}
+small,.sub,.notes,footer{font-size:13px;color:var(--muted)}
+.sub{margin-top:4px}
+.panel{padding:20px 24px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:0 0 15px}
+button,select{font:inherit;color:var(--ink);border:1px solid #b7cace;border-radius:7px;padding:7px 11px;background:#fff;min-height:39px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--aqua)}
+button:disabled{opacity:.48;cursor:default}
+button.primary{background:var(--aqua);color:white;border-color:var(--aqua)}
+:focus-visible{outline:3px solid #198cdd;outline-offset:3px}
+.controls{gap:9px}
+#state[data-phase=error]{color:#ac322a}
+#state{color:var(--aqua);font-weight:600}
+#state[data-phase=partial]{color:var(--amber)}
+progress{width:100%;height:7px;display:block;margin:12px 0 16px;accent-color:var(--aqua)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:15px}
+.stats div{padding-left:22px;border-left:1px solid var(--line)}
+.stats div:first-child{padding-left:0;border:none}
+.stats strong,.values strong{font:600 clamp(23px,3vw,34px)/1.3 'Segoe UI',sans-serif;display:block;overflow-wrap:anywhere}
+.teal{color:var(--aqua)}
+.orange{color:var(--amber)}
+.legend{justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+.key{display:flex;gap:14px;flex-wrap:wrap}
+.key span:before{display:inline-block;content:'';width:9px;height:9px;background:currentColor;margin-right:6px;border-radius:2px}
+.missing{color:#b04b24}
+.invalid{color:#7352a5}
+#clock{width:100%;height:56px;display:block}
+.graph{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,24%);gap:24px;margin-top:10px}
+.plot{min-width:0}
+#curve{display:block;cursor:crosshair;width:100%;height:265px;touch-action:pan-y}
+.slider{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:13px}
+input[type=range]{min-width:25px;flex:1;accent-color:var(--aqua)}
+.values{border-radius:8px;background:#eef7f5;padding:15px 18px;font-size:13px}
+.values .unit{display:block;color:var(--muted);margin-top:9px}
+.values output{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.values strong{font-size:27px;color:var(--aqua)}
+.notes{line-height:1.8;margin:12px 0 0}
+.notes code,pre{overflow-wrap:anywhere;white-space:pre-wrap}
+summary{cursor:pointer}
+#trace{margin-top:9px;font-size:13px}
+#trace summary{color:var(--aqua)}
+#trace table{width:100%;margin-top:8px;border-collapse:collapse;text-align:left}
+#trace td,#trace th{padding:5px 0;border-top:1px solid var(--line)}
+#trace th:last-child,#trace td:last-child{text-align:right}
+footer{padding:2px 4px 36px}
+footer details{margin-top:10px}
+footer a{color:var(--aqua)}
+pre{max-height:220px;overflow-y:auto;padding:12px;background:#fff}
+@media(max-width:760px){
+main,.bar{width:93%}.panel{padding:16px}.intro{margin-top:18px}
+.stats{grid-template-columns:repeat(2,1fr);gap:15px 0}.stats div:nth-child(3){padding:0;border:none}
+.graph{grid-template-columns:1fr;gap:14px}.values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.values .unit{margin:0}.values strong{font-size:21px}.row,.pairrow,.bar{gap:9px}.controls{font-size:13px}
+#curve{height:218px}select,button{padding:6px 8px}.notes{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><i aria-hidden="true"></i>SlepianKit</div><small>NOAA / NDBC · 41001 号浮标</small></div></header>
+<main>
+<div class="row intro">
+  <div><h1>北大西洋浮标的多通道频谱</h1><p class="sub">East Hatteras　2023 年 4 月至 6 月 · UTC · 每 10 分钟采样一次</p></div>
+  <button id="download" disabled>导出分析报告 ↓</button>
+</div>
+<section class="panel" aria-label="分块分析">
+  <div class="row">
+    <div class="controls">
+      <label for="block">每块行数</label>
+      <select id="block"><option>1</option><option selected>37</option><option>256</option><option>1021</option></select>
+      <button class="primary" id="run">运行分析</button>
+      <button id="cancel" disabled>取消</button>
+    </div>
+    <span id="state" data-phase="init" role="status">载入测量数据</span>
+  </div>
+  <progress id="progress" aria-label="已处理观测" value="0" max="1"></progress>
+  <div class="stats">
+    <div><small>有效窗口</small><strong class="teal" id="accepted">—</strong></div>
+    <div><small>拒绝窗口</small><strong class="orange" id="rejected">—</strong></div>
+    <div><small>缺失时刻</small><strong id="missing">—</strong></div>
+    <div><small>无效记录</small><strong id="invalid">—</strong></div>
+  </div>
+  <div class="legend"><b>原始测量时间轴</b><span class="key"><span class="missing">缺少整行</span><span class="invalid">部分读数缺失</span></span></div>
+  <canvas id="clock" role="img" aria-label="按 UTC 日期标记原始数据中的时间缺口和无效记录"></canvas>
+  <p class="sub" id="buffer">分析窗口长 256 个采样点，步长 64 点。</p>
+  <details id="trace" hidden>
+    <summary id="traceLabel">异常记录</summary>
+    <table><thead><tr><th>原因</th><th>开始时间（UTC）</th><th>采样点数</th></tr></thead><tbody id="issues"></tbody></table>
+  </details>
+</section>
+<section class="panel" aria-label="聚合谱矩阵">
+  <div class="pairrow">
+    <div><h2>幅值平方相干度</h2><p class="sub" id="analysisLabel">选取通道对，查看相同观测窗口内的频域关联。</p></div>
+    <label>通道对　<select id="pair"><option value="01">风速 × 气压</option><option value="02">风速 × 气温</option><option value="12">气压 × 气温</option></select></label>
+  </div>
+  <div class="graph">
+    <div class="plot">
+      <canvas id="curve" role="img" aria-label="横轴为频率，纵轴为幅值平方相干度。使用下方滑块选择频点。"></canvas>
+      <div class="slider"><label for="bin">频率格</label><input id="bin" type="range" min="0" max="128" value="2" disabled><output id="freq">—</output></div>
+    </div>
+    <aside class="values">
+      <div><span class="unit">相干度 · 无量纲</span><strong id="msc">—</strong></div>
+      <div><span class="unit">互谱相位 · rad</span><output id="phase">—</output></div>
+      <div><span class="unit" id="xunit">第一路功率谱密度</span><output id="px">—</output></div>
+      <div><span class="unit" id="yunit">第二路功率谱密度</span><output id="py">—</output></div>
+    </aside>
+  </div>
+  <p class="notes">相干度为 0 至 1 之间的关联指标，功率为零时显示“—”。相位采用 conj(X)Y 的方向。图中频率用微赫兹（μHz）表示，功率谱密度按每 Hz 计。相干度不能说明因果关系。</p>
+</section>
+<footer>
+  <details><summary>窗口判定、数据来源与许可</summary>
+    <p class="notes">窗口从 4 月 1 日 00:00 UTC 起按固定时间格排列。只有三路均完整的连续 256 个采样点才进入统计，包含缺口或无效读数的窗口整体跳过。每窗去均值，使用 4 个 DPSS 窗（NW = 2.5），FFT 长度为 256。各窗内按能量浓集率加权，各有效窗口等权合并。取消时只保留已处理部分的统计。切换每块行数后重新运行可检查结果一致性。</p>
+    <p class="notes">页面内嵌完整季度 CSV，后台线程分块解析。缓冲计数只描述分析内核保存的时间格，不含页面、CSV、分块输入或 FFT 工作区。时间轴来自整份源数据，短缺口最小显示为 2 像素。</p>
+    <p class="notes">数据来自美国 NOAA / NWS / National Data Buoy Center 的 <a href="https://www.ndbc.noaa.gov/data/historical/stdmet/41001h2023.txt.gz" target="_blank" rel="noopener noreferrer">41001 号站历史观测</a>，选取 WSPD、PRES 与 ATMP 三个字段。按 <a href="https://www.weather.gov/disclaimer" target="_blank" rel="noopener noreferrer">NWS 信息使用条款</a>使用公有领域数据。格式转换和分析由 SlepianKit 完成。</p>
+    @@NOTICES@@
+  </details>
+</footer>
+</main>
+<script id="observations" type="text/plain">@@SOURCE@@</script>
+<script id="engine" type="text/plain">@@MODULE@@</script>
+<script id="worker" type="text/plain">
+let enginePromise;
+let stopping = false;
+function decode(value) {
+  const parsed = JSON.parse(value);
+  if (parsed.error) throw new Error(parsed.error);
+  return parsed;
+}
+async function processRows(job) {
+  const engine = await enginePromise;
+  const {config, csv} = job;
+  decode(engine.start_stream(JSON.stringify(config)));
+  let rows = 0;
+  let offset = csv.indexOf('\n') + 1;
+  let lastUpdate = 0;
+  while (offset < csv.length && !stopping) {
+    const block = {times:[], channels:[[],[],[]], valid:[]};
+    for (let i=0; i<config.block && offset<csv.length; i++) {
+      let end = csv.indexOf('\n',offset);
+      if (end < 0) end = csv.length;
+      const record = csv.slice(offset,end).split(',');
+      offset = end+1;
+      if (record.length !== 4) throw new Error('观测字段数错误');
+      block.times.push(Number(record[0]));
+      block.valid.push(record.slice(1).every(s => s !== ''));
+      for (let j=0;j<3;j++) block.channels[j].push(record[j+1] === '' ? 0 : Number(record[j+1]));
+    }
+    decode(engine.push_stream(JSON.stringify(block)));
+    rows += block.times.length;
+    if (rows - lastUpdate >= 128 || rows === config.block) {
+      postMessage({progress:rows});
+      lastUpdate = rows;
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  postMessage({result:decode(engine.finish_stream(stopping))});
+}
+onmessage = ({data}) => {
+  if (data.cancel) {stopping=true;return}
+  if (!enginePromise) enginePromise=import('data:text/javascript;base64,'+data.module);
+  stopping=false;
+  processRows(data).catch(e=>postMessage({error:e.message}));
+};
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const put = (id,value) => {byId(id).textContent=value};
+const csv = byId('observations').textContent.trim();
+const sourceHash = '@@HASH@@';
+const config = {fs:1/600,epoch:1680307200,frame:256,hop:64,nfft:256,nw:2.5,k:4,channels:3,tolerance:0.001};
+const channels = [['风速','(m/s)²/Hz'],['气压','hPa²/Hz'],['气温','°C²/Hz']];
+const reportKeys = {accepted:'accepted',rejected:'rejected',missing:'missing_ticks',invalid:'invalid_rows'};
+let active, job, result, series;
+const intFormat = n => n.toLocaleString('en-US');
+const precise = n => Number.isFinite(n) ? n.toPrecision(6) : '—';
+function mark(phase, message) {
+  byId('state').dataset.phase=phase;
+  put('state',message);
+}
+function waitForInput(busy) {
+  byId('block').disabled=busy;
+  byId('run').disabled=busy;
+  byId('cancel').disabled=!busy;
+}
+function sourceMarks() {
+  const gaps=[],invalid=[];
+  let first=csv.indexOf('\n')+1, next=0, count=0;
+  while (first<csv.length) {
+    let last=csv.indexOf('\n',first);
+    if (last<0) last=csv.length;
+    const row=csv.slice(first,last).split(',');
+    const tick=(Number(row[0])-config.epoch)/600;
+    if(tick>next) gaps.push([next,tick]);
+    if(row.slice(1).includes('')) invalid.push(tick);
+    next=tick+1;
+    count++;
+    first=last+1;
+  }
+  return {gaps,invalid,size:next,count};
+}
+const input=sourceMarks();
+function surface(id) {
+  const c=byId(id), w=c.clientWidth, h=c.clientHeight, d=window.devicePixelRatio||1;
+  c.width=Math.round(w*d); c.height=Math.round(h*d);
+  const pen=c.getContext('2d');
+  pen.scale(d,d); pen.font='12px Segoe UI, sans-serif';
+  return {pen,w,h};
+}
+function timeline() {
+  const {pen,w}=surface('clock');
+  const pos=tick => tick/input.size*w;
+  pen.fillStyle='#e0ecee';
+  pen.fillRect(0,10,w,17);
+  pen.fillStyle='#b04b24';
+  for(const [start,end] of input.gaps) pen.fillRect(pos(start),10,Math.max(2,pos(end-start)),17);
+  pen.fillStyle='#7352a5';
+  for(const tick of input.invalid) pen.fillRect(pos(tick),6,2,11);
+  pen.fillStyle='#516877';
+  const labels=[[0,'4 月 1 日'],[30,'5 月 1 日'],[61,'6 月 1 日'],[91,'7 月 1 日']];
+  for(const [day,label] of labels) {
+    pen.textAlign=day===91?'right':day===0?'left':'center';
+    pen.fillText(label,pos(day*144),45);
+  }
+}
+function readSeries() {
+  if (!result?.frequencies.length) return null;
+  const [i,j]=byId('pair').value.split('').map(Number);
+  const pair=(a,b)=>result.pairs.find(p=>p.i===a && p.j===b);
+  const xx=pair(i,i).real, yy=pair(j,j).real, xy=pair(i,j);
+  const coherence=xx.map((value,k)=>{
+    if (!(value>0 && yy[k]>0)) return null;
+    const ratio=Math.hypot(xy.real[k],xy.imag[k])/Math.sqrt(value)/Math.sqrt(yy[k]);
+    return Math.min(1,ratio*ratio);
+  });
+  return {i,j,xx,yy,xy,coherence};
+}
+function plot() {
+  const {pen,w,h}=surface('curve');
+  const left=38,right=w-19,top=16,bottom=h-31;
+  const bin=Number(byId('bin').value);
+  pen.fillStyle='#516877';
+  if (!series) {
+    pen.fillText('等待有效窗口',left,top+30);
+    return;
+  }
+  const n=series.coherence.length-1;
+  const upper=Math.min(1,Math.max(.1,Math.ceil(10*Math.max(...series.coherence))*.1));
+  const x=k=>left+k/n*(right-left);
+  const y=value=>bottom-value/upper*(bottom-top);
+  const line=(x1,y1,x2,y2,color)=>{
+    pen.beginPath();pen.moveTo(x1,y1);pen.lineTo(x2,y2);
+    pen.strokeStyle=color;pen.stroke();
+  };
+  for(let k=0;k<=4;k++) {
+    const v=k*upper/4;
+    line(left,y(v),right,y(v),'#d8e5e8');
+    pen.textAlign='right';
+    pen.fillText(String(Number(v.toFixed(3))),left-6,y(v)+4);
+  }
+  for(let k=0;k<=4;k++) {
+    const b=k*n/4;
+    pen.textAlign=k===4?'right':k===0?'left':'center';
+    pen.fillText((result.frequencies[b]*1e6).toFixed(1),x(b),bottom+20);
+  }
+  pen.beginPath();pen.lineWidth=2;pen.strokeStyle='#00776e';
+  let move=true;
+  series.coherence.forEach((v,k)=>{
+    if(v==null){move=true;return}
+    if(move)pen.moveTo(x(k),y(v));
+    else pen.lineTo(x(k),y(v));
+    move=false;
+  });
+  pen.stroke();pen.lineWidth=1;
+  line(x(bin),top,x(bin),bottom,'#bd6a2d');
+  if(series.coherence[bin]!=null){
+    pen.beginPath();pen.arc(x(bin),y(series.coherence[bin]),4,0,Math.PI*2);
+    pen.fillStyle='#bd6a2d';pen.fill();
+  }
+}
+function refresh() {
+  plot();
+  const labels=['freq','msc','phase','px','py'];
+  if(!series) {for(const key of labels) put(key,'—'); return}
+  const k=Number(byId('bin').value);
+  put('freq',(result.frequencies[k]*1e6).toFixed(3)+' μHz');
+  put('msc',series.coherence[k]?.toFixed(6) ?? '—');
+  put('phase',series.coherence[k]>0 ? Math.atan2(series.xy.imag[k],series.xy.real[k]).toFixed(6) : '—');
+  for(const [id,ch,data] of [['x',series.i,series.xx],['y',series.j,series.yy]]){
+    put(id+'unit',channels[ch].join(' · '));
+    put('p'+id,precise(data[k]));
+  }
+}
+function showIssues(r) {
+  const reasons={gap:'缺少整行',invalid:'读数无效',clock:'时钟偏移'};
+  byId('trace').hidden=!r.trace.length && !r.omitted_issues;
+  put('traceLabel','本次分析的异常记录 · '+r.trace.length+' 条'+(r.omitted_issues?'，另有 '+r.omitted_issues+' 条未保留':''));
+  for(const issue of r.trace) {
+    const row=byId('issues').insertRow();
+    const date=new Date((job.epoch+issue.first/job.fs)*1000);
+    row.insertCell().textContent=reasons[issue.reason];
+    row.insertCell().textContent=date.toISOString().slice(0,16).replace('T',' ');
+    row.insertCell().textContent=issue.stop-issue.first;
+  }
+}
+function display(value) {
+  result=value;
+  const r=result.report, partial=r.cancelled===true;
+  showIssues(r);
+  for(const [id,key] of Object.entries(reportKeys)) put(id,intFormat(r[key]));
+  byId('progress').value=r.rows;
+  put('buffer','内核缓冲峰值 '+r.peak_buffered+' / '+r.buffer_capacity+' 点 · 末尾余量 '+r.tail+' 点 · 每块上限 '+job.block+' 行');
+  put('analysisLabel', (partial?'已取消，部分结果 · ':'')+r.accepted+' 个有效窗 · 256 点窗长 · 64 点步长 · 横轴频率（μHz）');
+  series=readSeries();
+  byId('bin').disabled=!series;
+  byId('download').disabled=false;
+  refresh();
+  mark(partial?'partial':'done',(partial?'已取消':'已完成')+' · '+intFormat(r.rows)+' / '+intFormat(input.count)+' 行');
+}
+function start() {
+  if(active) return;
+  waitForInput(true);
+  mark('running','正在分块读取…');
+  result=null;series=null;
+  byId('trace').hidden=true;
+  byId('trace').open=false;
+  byId('issues').replaceChildren();
+  byId('bin').disabled=true;
+  byId('download').disabled=true;
+  byId('progress').max=input.count;
+  byId('progress').value=0;
+  put('analysisLabel','等待当前运行结果');
+  put('buffer','窗口按 UTC 时间格判定，缺测位置不插值。');
+  for(const key of Object.keys(reportKeys)) put(key,'—');
+  refresh();
+  job={...config,block:Number(byId('block').value)};
+  const url=URL.createObjectURL(new Blob([byId('worker').textContent],{type:'text/javascript'}));
+  function close() {
+    active?.terminate();
+    active=null;
+    URL.revokeObjectURL(url);
+    waitForInput(false);
+  }
+  function fail(message) {close();mark('error','分析失败 · '+message)}
+  try {
+    active=new Worker(url);
+    active.onmessage=({data})=>{
+      if(data.error) {fail(data.error);return}
+      if(data.progress) {
+        byId('progress').value=data.progress;
+        if(!byId('cancel').disabled) mark('running','已处理 '+intFormat(data.progress)+' / '+intFormat(input.count)+' 行');
+        return;
+      }
+      close();
+      try { display(data.result) } catch(e) {mark('error',e.message)}
+    };
+    active.onerror=e=>fail(e.message);
+    active.postMessage({module:byId('engine').textContent.trim(),config:job,csv});
+  } catch(e) {fail(e.message)}
+}
+byId('run').onclick=start;
+byId('cancel').onclick=()=>{
+  if(!active)return;
+  active.postMessage({cancel:true});
+  byId('cancel').disabled=true;
+  mark('running','正在结束当前分块…');
+};
+byId('pair').onchange=()=>{series=readSeries();refresh()};
+byId('bin').oninput=refresh;
+byId('curve').onclick=e=>{
+  if(!series)return;
+  const width=byId('curve').clientWidth;
+  byId('bin').value=Math.round((e.offsetX-38)/(width-57)*(series.xx.length-1));
+  refresh();
+};
+byId('download').onclick=()=>{
+  if(!result)return;
+  const payload={
+    source:'NOAA/NWS/NDBC 41001 · 2023 Q2 UTC',csv_sha256:sourceHash,
+    fields:['wspd_m_s','pres_hpa','atmp_c'],frequency_unit:'Hz',
+    spectrum_scaling:'one-sided density per Hz, conj(X)Y',config:job,...result
+  };
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='ndbc-41001-'+job.block+(result.report.cancelled?'-partial':'')+'.json';
+  link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+window.addEventListener('resize',()=>{timeline();plot()});
+timeline();start();
+</script>
+</body>
+</html>

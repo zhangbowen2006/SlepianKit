@@ -8,3 +8,4 @@ __pycache__/
 web/slepiankit.wasm
 web/viewer.html
 web/lab.html
+web/stream.html

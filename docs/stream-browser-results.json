@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "file": "web/stream.html",
+  "protocol": "file://",
+  "browser_offline": true,
+  "browser": "148.0.7778.96",
+  "bytes": 1038241,
+  "sha256": "abc5e8564b5dddd8a9ada94bd7f9a0bc54879040e5859d6919b050e3630ae400",
+  "uncaught_errors": 0,
+  "external_requests": 0,
+  "identical_exported_spectra_for_blocks": [
+    37,
+    1,
+    256,
+    1021
+  ],
+  "partial_run_cancelled_after_completed_windows": true,
+  "restarted_cleanly": true,
+  "displayed_trace_entries": 22,
+  "visible_channel_pairs_checked": 3,
+  "frequency_bins": 129,
+  "mobile_width_px": 390,
+  "input_csv_sha256": "81b761d4d50c0e93d9697c4854814da0244d0791a6ea06544a77e83c6d5f4fd0",
+  "expected_counts": {
+    "accepted": 154,
+    "rejected": 47,
+    "missing_ticks": 73,
+    "invalid_rows": 17,
+    "rows": 13031,
+    "tail": 48,
+    "buffer_capacity": 256
+  }
+}
