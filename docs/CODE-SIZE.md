@@ -1,5 +1,9 @@
 # SlepianKit 生产源码统计
 
+## 十二月基线（截至 0.2.1）
+
+下表及分目录数字保留至 2026 年 12 月 12 日的统计。0.2.1 对应 `6b987c8`，其中 7,725 行全部属于十二月基线。本期贡献的判定方法见[一月赛核对记录](JANUARY-RULES.md)。
+
 | 同一统计口径 | 0.1.0（`8f80750`） | 0.2.0 | 0.2.1 |
 |---|---:|---:|---:|
 | 生产 MoonBit 文件 | 6 | 32 | 33 |
@@ -21,12 +25,19 @@
 | resample | 282 | 有理比例多相重采样及流式尾部处理 |
 | bridge | 176 | 原版单通道 Wasm 导出接口 |
 
-在含 Git 历史的仓库根目录执行以下命令。发行包另附 Git bundle，纯源码解压后也能用第一条命令复算新版。逐文件数字见[初版快照](size-v0.1.0.json)、[0.2.0 快照](size-v0.2.0.json)和[0.2.1 快照](size-v0.2.1.json)。
+逐文件数字见[初版快照](size-v0.1.0.json)、[0.2.0 快照](size-v0.2.0.json)和[0.2.1 快照](size-v0.2.1.json)。
+
+## 如何复核 0.3.0
+
+在包含十二月历史的仓库中检出待核对的 0.3.0 提交，记录完整 SHA。用同一脚本分别读取两个 Git 快照，避免把工作区未提交的文件带入比较。
 
 ```sh
-python tools/source_count.py
-python tools/source_count.py --ref 8f80750
+git rev-parse HEAD
+python tools/source_count.py --ref 6b987c8
 python tools/source_count.py --ref HEAD
+git diff 6b987c8..HEAD -- pipeline
 ```
+
+两份结果的 `physical_sloc` 之差是生产源码净变化，包含旧文件改写、删除和工具链迁移。按 `by_package` 和 `by_file` 可单独查看新增的 `pipeline` 包。查看代码差异时，测试应一并审查，行数统计仍排除测试。纯源码目录可运行 `python tools/source_count.py` 复算当前文件。
 
 行数只回答代码规模。独立数值对照、实际文件读取与部署验证见[验收记录](ACCEPTANCE.md)。不同项目若计入其生成代码、上游源码或非 MoonBit 文件，与本表就不能直接比较。
